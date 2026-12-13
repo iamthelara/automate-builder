@@ -24,3 +24,16 @@ See [BUILDING.md](BUILDING.md) before running any script. Historical stages are 
 This package does **not** copy or redistribute the external AutomateWebBuilder source. See [BUILDER-DEPENDENCY.md](BUILDER-DEPENDENCY.md).
 
 Public visibility does not automatically grant a software license. A license can be chosen by the repository owner later.
+
+
+## Credits & Acknowledgements
+
+Special thanks to **[SMUsamaShah](https://github.com/SMUsamaShah)** for developing [AutomateWebBuilder](https://github.com/SMUsamaShah/AutomateWebBuilder), the open-source project used to inspect, modify, validate, and generate native LlamaLab Automate `.flo` files.
+
+SmartOrganizer's development workflow, TypeScript patch scripts, and native flow validation rely on AutomateWebBuilder's parsing and serialization capabilities.
+
+SmartOrganizer is an independent project. All credit for the original AutomateWebBuilder belongs to its respective developer and contributors.
+
+**Original project:** https://github.com/SMUsamaShah/AutomateWebBuilder
+
+**License:** MIT — see the original repository for license terms.
