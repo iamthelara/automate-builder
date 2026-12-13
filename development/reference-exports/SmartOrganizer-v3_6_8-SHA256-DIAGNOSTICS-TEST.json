@@ -1,0 +1,7503 @@
+{
+  "format": "automate-web-builder/flow@1",
+  "version": 115,
+  "blocks": [
+    {
+      "id": "1",
+      "type": "FlowBeginning",
+      "typeId": 1072,
+      "x": 0,
+      "y": 0,
+      "title": "Flow beginning",
+      "args": {
+        "hidden": 0,
+        "parallel": 0
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "2",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 0,
+      "y": 6,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"SMART FILE ORGANIZER  |  Home\"",
+        "choiceTitles": "[\"01 | Organize files\", \"02 | Move & organize\", \"03 | Undo previous sorting\", \"04 | View sorting history\", \"05 | Tools & safety\", \"06 | Find duplicates\"]",
+        "choiceDescriptions": "[\"Sort within the selected source\", \"Choose another destination and processing scope\", \"Restore a previous sorting session\", \"Inspect history journals\", \"Saved setups and safety information\", \"Scan selected folder and subfolders; collect SHA-256-verified extra copies\"]",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "mainMenuSelection"
+      },
+      "next": {
+        "onPositive": "3"
+      }
+    },
+    {
+      "id": "3",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 0,
+      "y": 12,
+      "title": "Expression true?",
+      "args": {
+        "expression": "mainMenuSelection[0] = 0"
+      },
+      "next": {
+        "onPositive": "242",
+        "onNegative": "243"
+      }
+    },
+    {
+      "id": "242",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -5,
+      "y": 4,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "organizeAction"
+      },
+      "next": {
+        "onComplete": "223"
+      }
+    },
+    {
+      "id": "223",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 127,
+      "y": 61,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "(organizeAction = 0 ? \"01\" : \"02\") ++ \" | Previous saved preset?\"",
+        "message": "\"Load from SmartOrganizer/Settings/\" ++ (organizeAction = 0 ? \"01\" : \"02\") ++ \" automatically, choose a JSON stored elsewhere, or set up from scratch.\\n\\nYour first picker will be a preset list, not a source-folder picker.\"",
+        "positive": "\"Try saved preset\"",
+        "negative": "\"Set up manually\""
+      },
+      "next": {
+        "onPositive": "354",
+        "onNegative": "355"
+      }
+    },
+    {
+      "id": "354",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 760,
+      "y": 10,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "presetIntent"
+      },
+      "next": {
+        "onComplete": "419"
+      }
+    },
+    {
+      "id": "419",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 760,
+      "y": 2,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"\" ++ (organizeAction = 0 ? \"01\" : \"02\") ++ \" | Load saved preset\"",
+        "choiceTitles": "[\"Saved presets in Settings/\" ++ (organizeAction = 0 ? \"01\" : \"02\"), \"Browse elsewhere for a JSON file\", \"Configure manually\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "organizePresetRoute"
+      },
+      "next": {
+        "onPositive": "420",
+        "onNegative": "4"
+      }
+    },
+    {
+      "id": "420",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 780,
+      "y": 18,
+      "title": "Expression true?",
+      "args": {
+        "expression": "organizePresetRoute[0] = 0"
+      },
+      "next": {
+        "onPositive": "422",
+        "onNegative": "421"
+      }
+    },
+    {
+      "id": "422",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 800,
+      "y": 34,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/Settings\") ++ (organizeAction = 0 ? \"/01\" : \"/02\")",
+        "variable": "settingsFolder"
+      },
+      "next": {
+        "onComplete": "423"
+      }
+    },
+    {
+      "id": "423",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 810,
+      "y": 42,
+      "title": "File make directory",
+      "args": {
+        "path": "settingsFolder"
+      },
+      "next": {
+        "onComplete": "424"
+      }
+    },
+    {
+      "id": "424",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 820,
+      "y": 50,
+      "title": "File list",
+      "args": {
+        "path": "settingsFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "directOrganizeCandidates"
+      },
+      "next": {
+        "onComplete": "425"
+      }
+    },
+    {
+      "id": "425",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 830,
+      "y": 58,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "directOrganizePaths"
+      },
+      "next": {
+        "onComplete": "426"
+      }
+    },
+    {
+      "id": "426",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 840,
+      "y": 66,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "directOrganizeLabels"
+      },
+      "next": {
+        "onComplete": "427"
+      }
+    },
+    {
+      "id": "427",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 850,
+      "y": 74,
+      "title": "For each",
+      "args": {
+        "container": "directOrganizeCandidates",
+        "varEntryValue": "directOrganizeCandidate"
+      },
+      "next": {
+        "onComplete": "431",
+        "onEachElement": "428"
+      }
+    },
+    {
+      "id": "431",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 890,
+      "y": 106,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#directOrganizePaths > 0"
+      },
+      "next": {
+        "onPositive": "432",
+        "onNegative": "435"
+      }
+    },
+    {
+      "id": "432",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 900,
+      "y": 114,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"\" ++ (organizeAction = 0 ? \"01\" : \"02\") ++ \" | Settings presets\"",
+        "choiceTitles": "directOrganizeLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "directOrganizeChosen"
+      },
+      "next": {
+        "onPositive": "433",
+        "onNegative": "419"
+      }
+    },
+    {
+      "id": "433",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 910,
+      "y": 122,
+      "title": "Variable set",
+      "args": {
+        "value": "directOrganizePaths[directOrganizeChosen[0]]",
+        "variable": "profileSelectedPath"
+      },
+      "next": {
+        "onComplete": "226"
+      }
+    },
+    {
+      "id": "226",
+      "type": "FailureCatch",
+      "typeId": 1263,
+      "x": 150,
+      "y": 71,
+      "title": "Failure catch",
+      "args": {
+        "retryLimit": "0",
+        "varFailureStatementId": "profileLoadErrorBlock",
+        "varFailureType": "profileLoadErrorType",
+        "varFailureMessage": "profileLoadErrorMessage"
+      },
+      "next": {
+        "onComplete": "228",
+        "onFailure": "227"
+      }
+    },
+    {
+      "id": "228",
+      "type": "FileRead",
+      "typeId": 1069,
+      "x": 155,
+      "y": 74,
+      "title": "File read text",
+      "args": {
+        "sourceFile": "profileSelectedPath",
+        "charset": "\"UTF-8\"",
+        "varContent": "profileText"
+      },
+      "next": {
+        "onComplete": "229"
+      }
+    },
+    {
+      "id": "229",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 155,
+      "y": 80,
+      "title": "Variable set",
+      "args": {
+        "value": "jsonDecode(profileText)",
+        "variable": "profileData"
+      },
+      "next": {
+        "onComplete": "436"
+      }
+    },
+    {
+      "id": "436",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 940,
+      "y": 146,
+      "title": "Expression true?",
+      "args": {
+        "expression": "type(profileData) = \"array\" && (#profileData = 6 || #profileData = 8) && type(profileData[1]) = \"string\" && #profileData[1] > 0"
+      },
+      "next": {
+        "onPositive": "438",
+        "onNegative": "437"
+      }
+    },
+    {
+      "id": "438",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 960,
+      "y": 162,
+      "title": "Variable set",
+      "args": {
+        "value": "profileData[1]",
+        "variable": "sourceFolder"
+      },
+      "next": {
+        "onComplete": "439"
+      }
+    },
+    {
+      "id": "439",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 962,
+      "y": 164,
+      "title": "Variable set",
+      "args": {
+        "value": "sourceFolder",
+        "variable": "destinationRoot"
+      },
+      "next": {
+        "onComplete": "440"
+      }
+    },
+    {
+      "id": "440",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 964,
+      "y": 166,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "sortScope"
+      },
+      "next": {
+        "onComplete": "441"
+      }
+    },
+    {
+      "id": "441",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 970,
+      "y": 170,
+      "title": "Expression true?",
+      "args": {
+        "expression": "sourceFolder = storage(\"primary\", \"SmartOrganizer\") || substr(sourceFolder, 0, #storage(\"primary\", \"SmartOrganizer\") + 1) = storage(\"primary\", \"SmartOrganizer\") ++ \"/\" || sourceFolder = storage(\"primary\", \"Android\") || substr(sourceFolder, 0, #storage(\"primary\", \"Android\") + 1) = storage(\"primary\", \"Android\") ++ \"/\""
+      },
+      "next": {
+        "onPositive": "442",
+        "onNegative": "443"
+      }
+    },
+    {
+      "id": "442",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 980,
+      "y": 178,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Unsafe preset source\"",
+        "message": "\"Saved preset points inside protected SmartOrganizer or Android storage. Choose another source folder manually.\""
+      },
+      "next": {
+        "onComplete": "4"
+      }
+    },
+    {
+      "id": "4",
+      "type": "FilePick",
+      "typeId": 1068,
+      "x": 0,
+      "y": 24,
+      "title": "File pick?",
+      "args": {
+        "startActivity": "1",
+        "types": "2",
+        "writable": "1",
+        "varPickedPath": "sourceFolder"
+      },
+      "next": {
+        "onPositive": "245",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "245",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 110,
+      "y": 54,
+      "title": "Expression true?",
+      "args": {
+        "expression": "organizeAction = 1"
+      },
+      "next": {
+        "onPositive": "248",
+        "onNegative": "246"
+      }
+    },
+    {
+      "id": "248",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 123,
+      "y": 60,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"MOVE & ORGANIZE | Destination\"",
+        "choiceTitles": "[\"Use the selected source folder\", \"Choose another destination folder\"]",
+        "choiceDescriptions": "[\"Organize in place, without creating a new root\", \"Move categorized files to another root you select\"]",
+        "multiselect": "0",
+        "preselected": "[1]",
+        "sort": "0",
+        "varSelectedIndices": "moveTargetChoice"
+      },
+      "next": {
+        "onPositive": "249",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "249",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 134,
+      "y": 66,
+      "title": "Expression true?",
+      "args": {
+        "expression": "moveTargetChoice[0] = 1"
+      },
+      "next": {
+        "onPositive": "251",
+        "onNegative": "250"
+      }
+    },
+    {
+      "id": "251",
+      "type": "FilePick",
+      "typeId": 1068,
+      "x": 150,
+      "y": 76,
+      "title": "File pick?",
+      "args": {
+        "startActivity": "1",
+        "types": "2",
+        "writable": "1",
+        "varPickedPath": "destinationRoot"
+      },
+      "next": {
+        "onPositive": "252",
+        "onNegative": "248"
+      }
+    },
+    {
+      "id": "252",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 170,
+      "y": 80,
+      "title": "Expression true?",
+      "args": {
+        "expression": "destinationRoot = storage(\"primary\", \"SmartOrganizer\") || substr(destinationRoot, 0, #storage(\"primary\", \"SmartOrganizer\") + 1) = storage(\"primary\", \"SmartOrganizer\") ++ \"/\" || destinationRoot = storage(\"primary\", \"Android\") || substr(destinationRoot, 0, #storage(\"primary\", \"Android\") + 1) = storage(\"primary\", \"Android\") ++ \"/\""
+      },
+      "next": {
+        "onPositive": "253",
+        "onNegative": "254"
+      }
+    },
+    {
+      "id": "253",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 186,
+      "y": 79,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Protected destination\"",
+        "message": "\"SmartOrganizer and Android app/system folders are not allowed as a destination. Please pick a different folder. No files have been moved.\""
+      },
+      "next": {
+        "onComplete": "248"
+      }
+    },
+    {
+      "id": "254",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 170,
+      "y": 93,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"MOVE & ORGANIZE | File selection\"",
+        "choiceTitles": "[\"Only unsorted files (recommended)\", \"All eligible files, including already sorted\"]",
+        "choiceDescriptions": "[\"Skip files already under their matching category in the source\", \"Include existing category folders too; never overwrite or move onto itself\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "moveScopeChoice"
+      },
+      "next": {
+        "onPositive": "255",
+        "onNegative": "248"
+      }
+    },
+    {
+      "id": "255",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 190,
+      "y": 93,
+      "title": "Variable set",
+      "args": {
+        "value": "moveScopeChoice[0]",
+        "variable": "sortScope"
+      },
+      "next": {
+        "onComplete": "256"
+      }
+    },
+    {
+      "id": "256",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 205,
+      "y": 95,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"MOVE & ORGANIZE | Review choices\"",
+        "message": "\"From: \" ++ sourceFolder ++ \"\\nTo: \" ++ destinationRoot ++ \"\\nScope: \" ++ [\"Only unsorted\", \"All eligible files\"][sortScope] ++ \"\\n\\nYou will still review exclusions, scan results and the final move preview.\""
+      },
+      "next": {
+        "onComplete": "208"
+      }
+    },
+    {
+      "id": "208",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 93,
+      "y": -2,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer\")",
+        "variable": "organizerManagedRoot"
+      },
+      "next": {
+        "onComplete": "209"
+      }
+    },
+    {
+      "id": "209",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 93,
+      "y": 4,
+      "title": "Expression true?",
+      "args": {
+        "expression": "sourceFolder = organizerManagedRoot || substr(sourceFolder, 0, #organizerManagedRoot + 1) = organizerManagedRoot ++ \"/\""
+      },
+      "next": {
+        "onPositive": "210",
+        "onNegative": "211"
+      }
+    },
+    {
+      "id": "210",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 93,
+      "y": 10,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Source folder protected\"",
+        "message": "\"SmartOrganizer contains your history and saved settings. Please choose a different source folder. No files were touched.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "211",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 105,
+      "y": 14,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/Settings\") ++ (organizeAction = 0 ? \"/01\" : \"/02\")",
+        "variable": "settingsFolder"
+      },
+      "next": {
+        "onComplete": "212"
+      }
+    },
+    {
+      "id": "212",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 111,
+      "y": 17,
+      "title": "Variable set",
+      "args": {
+        "value": "replaceAll(sourceFolder, \"/+$\", \"\") = storage(\"primary\") ? \"InternalStorage\" : substr(replaceAll(split(replaceAll(sourceFolder, \"/+$\", \"\"), \"/\")[-1], \"[^A-Za-z0-9._-]\", \"_\"), 0, 48)",
+        "variable": "profileSourceTag"
+      },
+      "next": {
+        "onComplete": "213"
+      }
+    },
+    {
+      "id": "213",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 105,
+      "y": 20,
+      "title": "File make directory",
+      "args": {
+        "path": "settingsFolder"
+      },
+      "next": {
+        "onComplete": "360"
+      }
+    },
+    {
+      "id": "360",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 815,
+      "y": 55,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "legacyProfileChecked"
+      },
+      "next": {
+        "onComplete": "214"
+      }
+    },
+    {
+      "id": "214",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 105,
+      "y": 26,
+      "title": "File list",
+      "args": {
+        "path": "settingsFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "settingsCandidates"
+      },
+      "next": {
+        "onComplete": "215"
+      }
+    },
+    {
+      "id": "215",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 117,
+      "y": 29,
+      "title": "Variable set",
+      "args": {
+        "value": "coalesce(sort(settingsCandidates, \"r\"), [])",
+        "variable": "sortedProfileCandidates"
+      },
+      "next": {
+        "onComplete": "216"
+      }
+    },
+    {
+      "id": "216",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 117,
+      "y": 32,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "savedProfileFiles"
+      },
+      "next": {
+        "onComplete": "217"
+      }
+    },
+    {
+      "id": "217",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 117,
+      "y": 38,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "savedProfileLabels"
+      },
+      "next": {
+        "onComplete": "218"
+      }
+    },
+    {
+      "id": "218",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 117,
+      "y": 44,
+      "title": "For each",
+      "args": {
+        "container": "sortedProfileCandidates",
+        "varEntryValue": "profileCandidate"
+      },
+      "next": {
+        "onComplete": "222",
+        "onEachElement": "219"
+      }
+    },
+    {
+      "id": "222",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 117,
+      "y": 54,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#savedProfileFiles > 0"
+      },
+      "next": {
+        "onPositive": "356",
+        "onNegative": "361"
+      }
+    },
+    {
+      "id": "356",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 780,
+      "y": 28,
+      "title": "Expression true?",
+      "args": {
+        "expression": "presetIntent = 1"
+      },
+      "next": {
+        "onPositive": "224",
+        "onNegative": "5"
+      }
+    },
+    {
+      "id": "224",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 139,
+      "y": 68,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"LOAD | \" ++ (organizeAction = 0 ? \"01\" : \"02\") ++ \" | \" ++ sourceFolder",
+        "choiceTitles": "savedProfileLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "profileSelectedIndices"
+      },
+      "next": {
+        "onPositive": "225",
+        "onNegative": "5"
+      }
+    },
+    {
+      "id": "225",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 155,
+      "y": 68,
+      "title": "Variable set",
+      "args": {
+        "value": "savedProfileFiles[profileSelectedIndices[0]]",
+        "variable": "profileSelectedPath"
+      },
+      "next": {
+        "onComplete": "226"
+      }
+    },
+    {
+      "id": "5",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 0,
+      "y": 30,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"ORGANIZE  |  Filename style\"",
+        "choiceTitles": "[\"Keep original filename\", \"Name + date  (recommended)\", \"Date + name\"]",
+        "choiceDescriptions": "[\"Report.pdf  ->  Report.pdf\", \"Report.pdf  ->  Report_2026-12-13.pdf\", \"Report.pdf  ->  2026-12-13_Report.pdf\"]",
+        "multiselect": "0",
+        "preselected": "[1]",
+        "sort": "0",
+        "varSelectedIndices": "selectedModes"
+      },
+      "next": {
+        "onPositive": "6",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "6",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 36,
+      "title": "Variable set",
+      "args": {
+        "value": "selectedModes[0]",
+        "variable": "sortMode"
+      },
+      "next": {
+        "onComplete": "7"
+      }
+    },
+    {
+      "id": "7",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 0,
+      "y": 42,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Sort Existing Subfolders?\"",
+        "message": "\"Include files inside existing subfolders?\"",
+        "positive": "\"Yes, recursive\"",
+        "negative": "\"No, main folder only\""
+      },
+      "next": {
+        "onPositive": "8",
+        "onNegative": "66"
+      }
+    },
+    {
+      "id": "8",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 48,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "recursiveMode"
+      },
+      "next": {
+        "onComplete": "137"
+      }
+    },
+    {
+      "id": "137",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -29,
+      "y": 42,
+      "title": "Variable set",
+      "args": {
+        "value": "sourceFolder",
+        "variable": "excludeBrowsePath"
+      },
+      "next": {
+        "onComplete": "138"
+      }
+    },
+    {
+      "id": "138",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -29,
+      "y": 48,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "excludedFolders"
+      },
+      "next": {
+        "onComplete": "10"
+      }
+    },
+    {
+      "id": "10",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 0,
+      "y": 60,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Exclude Folders?\"",
+        "message": "\"Do you want to exclude any folders and everything inside them?\"",
+        "positive": "\"Select folders\"",
+        "negative": "\"Skip\""
+      },
+      "next": {
+        "onPositive": "9",
+        "onNegative": "65"
+      }
+    },
+    {
+      "id": "9",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 0,
+      "y": 54,
+      "title": "File list",
+      "args": {
+        "path": "excludeBrowsePath",
+        "types": "2",
+        "recursive": "0",
+        "varFiles": "directoryPaths"
+      },
+      "next": {
+        "onComplete": "139"
+      }
+    },
+    {
+      "id": "139",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 9,
+      "y": 60,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "excludeFolderLabels"
+      },
+      "next": {
+        "onComplete": "140"
+      }
+    },
+    {
+      "id": "140",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 9,
+      "y": 66,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "excludePreselected"
+      },
+      "next": {
+        "onComplete": "141"
+      }
+    },
+    {
+      "id": "141",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 9,
+      "y": 72,
+      "title": "For each",
+      "args": {
+        "container": "directoryPaths",
+        "varEntryValue": "excludeCandidatePath",
+        "varEntryIndex": "excludeCandidateIndex"
+      },
+      "next": {
+        "onComplete": "145",
+        "onEachElement": "142"
+      }
+    },
+    {
+      "id": "145",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 10,
+      "y": 92,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#directoryPaths > 0"
+      },
+      "next": {
+        "onPositive": "11",
+        "onNegative": "146"
+      }
+    },
+    {
+      "id": "11",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 0,
+      "y": 66,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"EXCLUDE | \" ++ excludeBrowsePath",
+        "choiceTitles": "excludeFolderLabels",
+        "multiselect": "1",
+        "noselect": "1",
+        "preselected": "excludePreselected",
+        "sort": "0",
+        "varSelectedIndices": "excludedIndices"
+      },
+      "next": {
+        "onPositive": "12",
+        "onNegative": "146"
+      }
+    },
+    {
+      "id": "12",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 72,
+      "title": "Variable set",
+      "args": {
+        "value": "union(except(excludedFolders, directoryPaths), sift(directoryPaths, excludedIndices))",
+        "variable": "excludedFolders"
+      },
+      "next": {
+        "onComplete": "146"
+      }
+    },
+    {
+      "id": "146",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 50,
+      "y": 75,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"EXCLUDE | \" ++ #excludedFolders ++ \" selected\"",
+        "choiceTitles": "[\"Finish — use selected exclusions\", \"Browse inside another folder\", \"Up one folder\", \"Review selected exclusions\"]",
+        "choiceDescriptions": "[\"Continue to sorting with all saved selections\", \"Select a folder to open and choose more exclusions\", \"Return toward the originally selected source folder\", \"See all selected paths; change selections by revisiting a level\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "excludeActionChoice"
+      },
+      "next": {
+        "onPositive": "147",
+        "onNegative": "236"
+      }
+    },
+    {
+      "id": "147",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 57,
+      "y": 81,
+      "title": "Expression true?",
+      "args": {
+        "expression": "excludeActionChoice[0] = 0"
+      },
+      "next": {
+        "onPositive": "236",
+        "onNegative": "148"
+      }
+    },
+    {
+      "id": "236",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 186,
+      "y": 26,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "(organizeAction = 0 ? \"01\" : \"02\") ++ \" | Save sorting preset?\"",
+        "message": "\"Source: \" ++ sourceFolder ++ \"\\nDestination: \" ++ destinationRoot ++ \"\\nScope: \" ++ [\"Only unsorted\", \"All eligible\"][sortScope] ++ \"\\nNaming: \" ++ [\"Keep original\", \"Name + Date\", \"Date + Name\"][sortMode] ++ \"\\nRecursive: \" ++ (recursiveMode = 1 ? \"Yes\" : \"No\") ++ \"\\nExcluded folders: \" ++ #excludedFolders ++ \"\\n\\nSave this setup into \" ++ settingsFolder ++ \"?\"",
+        "positive": "\"Save setup\"",
+        "negative": "\"Not now\""
+      },
+      "next": {
+        "onPositive": "237",
+        "onNegative": "13"
+      }
+    },
+    {
+      "id": "237",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 197,
+      "y": 33,
+      "title": "Variable set",
+      "args": {
+        "value": "settingsFolder ++ \"/profile_\" ++ dateFormat(Now, \"yyyy-MM-dd_HH-mm-ss\") ++ \"__\" ++ profileSourceTag ++ \"__\" ++ substr(uuid4(), 0, 8) ++ \".json\"",
+        "variable": "profileOutputPath"
+      },
+      "next": {
+        "onComplete": "238"
+      }
+    },
+    {
+      "id": "238",
+      "type": "FailureCatch",
+      "typeId": 1263,
+      "x": 195,
+      "y": 38,
+      "title": "Failure catch",
+      "args": {
+        "retryLimit": "0",
+        "varFailureStatementId": "profileSaveErrorBlock",
+        "varFailureType": "profileSaveErrorType",
+        "varFailureMessage": "profileSaveErrorMessage"
+      },
+      "next": {
+        "onComplete": "240",
+        "onFailure": "239"
+      }
+    },
+    {
+      "id": "240",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 197,
+      "y": 40,
+      "title": "File write",
+      "args": {
+        "targetFile": "profileOutputPath",
+        "charset": "\"UTF-8\"",
+        "append": "0",
+        "content": "jsonEncode([2, sourceFolder, recursiveMode, sortMode, excludedFolders, [sourceFolder], destinationRoot, sortScope])"
+      },
+      "next": {
+        "onComplete": "241"
+      }
+    },
+    {
+      "id": "241",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 209,
+      "y": 46,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Saved sorting setup\"",
+        "message": "\"Saved a reusable setup here:\\n\" ++ profileOutputPath ++ \"\\n\\nYou can import it next time you organize this folder.\""
+      },
+      "next": {
+        "onComplete": "13"
+      }
+    },
+    {
+      "id": "13",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 78,
+      "title": "Variable set",
+      "args": {
+        "value": "\"session_\" ++ dateFormat(Now, \"yyyy-MM-dd_HH-mm-ss\") ++ \"_\" ++ substr(replaceAll(split(replaceAll(sourceFolder, \"/+$\", \"\"), \"/\")[-1], \"[^A-Za-z0-9._-]\", \"_\"), 0, 36) ++ \"_\" ++ substr(uuid4(), 0, 8)",
+        "variable": "sessionId"
+      },
+      "next": {
+        "onComplete": "339"
+      }
+    },
+    {
+      "id": "339",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 7,
+      "y": 66,
+      "title": "Variable set",
+      "args": {
+        "value": "{}",
+        "variable": "folderAliasMap"
+      },
+      "next": {
+        "onComplete": "340"
+      }
+    },
+    {
+      "id": "340",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 14,
+      "y": 66,
+      "title": "File list",
+      "args": {
+        "path": "destinationRoot",
+        "types": "2",
+        "recursive": "0",
+        "varFiles": "destExistingFolders"
+      },
+      "next": {
+        "onComplete": "341"
+      }
+    },
+    {
+      "id": "341",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 20,
+      "y": 66,
+      "title": "Variable set",
+      "args": {
+        "value": "sort(destExistingFolders)",
+        "variable": "destExistingFolders"
+      },
+      "next": {
+        "onComplete": "342"
+      }
+    },
+    {
+      "id": "342",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 25,
+      "y": 66,
+      "title": "For each",
+      "args": {
+        "container": "destExistingFolders",
+        "varEntryValue": "destExistingDir"
+      },
+      "next": {
+        "onComplete": "346",
+        "onEachElement": "343"
+      }
+    },
+    {
+      "id": "346",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 45,
+      "y": 70,
+      "title": "Variable set",
+      "args": {
+        "value": "contains(folderAliasMap, \"duplicates\") ? folderAliasMap[\"duplicates\"] : destinationRoot ++ \"/Duplicates\"",
+        "variable": "collisionRoot"
+      },
+      "next": {
+        "onComplete": "347"
+      }
+    },
+    {
+      "id": "347",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 50,
+      "y": 70,
+      "title": "Variable set",
+      "args": {
+        "value": "{}",
+        "variable": "collisionAliasMap"
+      },
+      "next": {
+        "onComplete": "348"
+      }
+    },
+    {
+      "id": "348",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 55,
+      "y": 70,
+      "title": "Expression true?",
+      "args": {
+        "expression": "contains(folderAliasMap, \"duplicates\")"
+      },
+      "next": {
+        "onPositive": "349",
+        "onNegative": "14"
+      }
+    },
+    {
+      "id": "349",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 60,
+      "y": 70,
+      "title": "File list",
+      "args": {
+        "path": "collisionRoot",
+        "types": "2",
+        "recursive": "0",
+        "varFiles": "existingCollisionDirs"
+      },
+      "next": {
+        "onComplete": "350"
+      }
+    },
+    {
+      "id": "350",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 65,
+      "y": 70,
+      "title": "For each",
+      "args": {
+        "container": "existingCollisionDirs",
+        "varEntryValue": "existingCollisionDir"
+      },
+      "next": {
+        "onComplete": "14",
+        "onEachElement": "351"
+      }
+    },
+    {
+      "id": "14",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 84,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/History\") ++ (organizeAction = 0 ? \"/01\" : \"/02\")",
+        "variable": "historyFolder"
+      },
+      "next": {
+        "onComplete": "15"
+      }
+    },
+    {
+      "id": "15",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 90,
+      "title": "Variable set",
+      "args": {
+        "value": "historyFolder ++ \"/\" ++ sessionId ++ \".jsonl\"",
+        "variable": "historyFile"
+      },
+      "next": {
+        "onComplete": "16"
+      }
+    },
+    {
+      "id": "16",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 97,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "movePlan"
+      },
+      "next": {
+        "onComplete": "17"
+      }
+    },
+    {
+      "id": "17",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 8,
+      "y": 104,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "plannedDestinations"
+      },
+      "next": {
+        "onComplete": "18"
+      }
+    },
+    {
+      "id": "18",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -8,
+      "y": 107,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "movedCount"
+      },
+      "next": {
+        "onComplete": "19"
+      }
+    },
+    {
+      "id": "19",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 109,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "skippedCount"
+      },
+      "next": {
+        "onComplete": "20"
+      }
+    },
+    {
+      "id": "20",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 0,
+      "y": 115,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "failedCount"
+      },
+      "next": {
+        "onComplete": "21"
+      }
+    },
+    {
+      "id": "21",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 1,
+      "y": 121,
+      "title": "File make directory",
+      "args": {
+        "path": "historyFolder"
+      },
+      "next": {
+        "onComplete": "157"
+      }
+    },
+    {
+      "id": "157",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -25,
+      "y": 112,
+      "title": "Expression true?",
+      "args": {
+        "expression": "contains(excludedFolders, sourceFolder)"
+      },
+      "next": {
+        "onPositive": "158",
+        "onNegative": "159"
+      }
+    },
+    {
+      "id": "158",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": -9,
+      "y": 117,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Unsafe exclusion\"",
+        "message": "\"Your entire source folder appears in the exclusion list:\\n\" ++ sourceFolder ++ \"\\n\\nSorting is cancelled. Go back and choose only the folders to exclude.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "159",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": -24,
+      "y": 121,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Exclusion preflight | review\"",
+        "message": "\"Source folder:\\n\" ++ sourceFolder ++ \"\\n\\nSelected exclusions (\" ++ #excludedFolders ++ \"):\\n\" ++ (#excludedFolders = 0 ? \"(none)\" : join(excludedFolders, \"\\n\")) ++ \"\\n\\nContinue to scan? No files are moved until the later sorting preview is approved.\" ++ \"\\n\\nOUTPUT ROOT: \" ++ destinationRoot ++ \"\\nSCOPE: \" ++ [\"Only unsorted\", \"All eligible\"][sortScope]",
+        "positive": "\"Scan files\"",
+        "negative": "\"Cancel\""
+      },
+      "next": {
+        "onPositive": "160",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "160",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -89,
+      "y": 122,
+      "title": "Expression true?",
+      "args": {
+        "expression": "replaceAll(sourceFolder, \"/+$\", \"\") = storage(\"primary\")"
+      },
+      "next": {
+        "onPositive": "161",
+        "onNegative": "162"
+      }
+    },
+    {
+      "id": "161",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": -80,
+      "y": 125,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"SAFETY | Full internal storage\"",
+        "message": "\"You selected the entire internal storage. This may scan thousands of files.\\n\\nProtected folders (Android, DCIM, app folders, already-organized categories) will not be entered. Selected exclusions will be pruned.\\n\\nContinue with a limited, one-folder-at-a-time scan?\"",
+        "positive": "\"Continue safely\"",
+        "negative": "\"Cancel\""
+      },
+      "next": {
+        "onPositive": "162",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "162",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -69,
+      "y": 130,
+      "title": "Variable set",
+      "args": {
+        "value": "[sourceFolder]",
+        "variable": "scanQueue"
+      },
+      "next": {
+        "onComplete": "163"
+      }
+    },
+    {
+      "id": "163",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -69,
+      "y": 136,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanCursor"
+      },
+      "next": {
+        "onComplete": "164"
+      }
+    },
+    {
+      "id": "164",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -69,
+      "y": 142,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "allFiles"
+      },
+      "next": {
+        "onComplete": "165"
+      }
+    },
+    {
+      "id": "165",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -69,
+      "y": 148,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanDirsVisited"
+      },
+      "next": {
+        "onComplete": "166"
+      }
+    },
+    {
+      "id": "166",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -69,
+      "y": 154,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanPrunedExcluded"
+      },
+      "next": {
+        "onComplete": "167"
+      }
+    },
+    {
+      "id": "167",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -69,
+      "y": 160,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanPrunedProtected"
+      },
+      "next": {
+        "onComplete": "191"
+      }
+    },
+    {
+      "id": "191",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -60,
+      "y": 164,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanPrunedHidden"
+      },
+      "next": {
+        "onComplete": "192"
+      }
+    },
+    {
+      "id": "192",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -60,
+      "y": 168,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanPrunedRoot"
+      },
+      "next": {
+        "onComplete": "193"
+      }
+    },
+    {
+      "id": "193",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -60,
+      "y": 172,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanPrunedCategory"
+      },
+      "next": {
+        "onComplete": "194"
+      }
+    },
+    {
+      "id": "194",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -60,
+      "y": 176,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "scanExcludedExamples"
+      },
+      "next": {
+        "onComplete": "195"
+      }
+    },
+    {
+      "id": "195",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -60,
+      "y": 180,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "scanProtectedExamples"
+      },
+      "next": {
+        "onComplete": "168"
+      }
+    },
+    {
+      "id": "168",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -69,
+      "y": 166,
+      "title": "Expression true?",
+      "args": {
+        "expression": "recursiveMode = 1"
+      },
+      "next": {
+        "onPositive": "170",
+        "onNegative": "22"
+      }
+    },
+    {
+      "id": "170",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -44,
+      "y": 137,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#scanQueue > 5000 || #allFiles > 20000"
+      },
+      "next": {
+        "onPositive": "171",
+        "onNegative": "172"
+      }
+    },
+    {
+      "id": "171",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": -29,
+      "y": 137,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Scan limit reached | sorting cancelled\"",
+        "message": "\"The safety limit was reached BEFORE moving files.\\n\\nPending folders: \" ++ #scanQueue ++ \"\\nFiles collected: \" ++ #allFiles ++ \"\\n\\nChoose a smaller source or exclude more directories. No files have been moved in this session.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "172",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -29,
+      "y": 144,
+      "title": "Expression true?",
+      "args": {
+        "expression": "scanCursor < #scanQueue"
+      },
+      "next": {
+        "onPositive": "173",
+        "onNegative": "23"
+      }
+    },
+    {
+      "id": "173",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -29,
+      "y": 151,
+      "title": "Variable set",
+      "args": {
+        "value": "scanQueue[scanCursor]",
+        "variable": "scanCurrentFolder"
+      },
+      "next": {
+        "onComplete": "174"
+      }
+    },
+    {
+      "id": "174",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -29,
+      "y": 157,
+      "title": "Variable set",
+      "args": {
+        "value": "scanCursor + 1",
+        "variable": "scanCursor"
+      },
+      "next": {
+        "onComplete": "175"
+      }
+    },
+    {
+      "id": "175",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -29,
+      "y": 163,
+      "title": "Variable set",
+      "args": {
+        "value": "scanDirsVisited + 1",
+        "variable": "scanDirsVisited"
+      },
+      "next": {
+        "onComplete": "176"
+      }
+    },
+    {
+      "id": "176",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": -29,
+      "y": 170,
+      "title": "File list",
+      "args": {
+        "path": "scanCurrentFolder",
+        "types": "2",
+        "recursive": "0",
+        "varFiles": "scanChildFolders"
+      },
+      "next": {
+        "onComplete": "177"
+      }
+    },
+    {
+      "id": "177",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": -29,
+      "y": 176,
+      "title": "For each",
+      "args": {
+        "container": "scanChildFolders",
+        "varEntryValue": "scanChildFolder"
+      },
+      "next": {
+        "onComplete": "187",
+        "onEachElement": "180"
+      }
+    },
+    {
+      "id": "187",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": -29,
+      "y": 210,
+      "title": "File list",
+      "args": {
+        "path": "scanCurrentFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "scanLocalFiles"
+      },
+      "next": {
+        "onComplete": "188"
+      }
+    },
+    {
+      "id": "188",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": -29,
+      "y": 216,
+      "title": "For each",
+      "args": {
+        "container": "scanLocalFiles",
+        "varEntryValue": "scanLocalFile"
+      },
+      "next": {
+        "onComplete": "170",
+        "onEachElement": "189"
+      }
+    },
+    {
+      "id": "189",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -9,
+      "y": 216,
+      "title": "Expression true?",
+      "args": {
+        "expression": "substr(split(scanLocalFile, \"/\")[-1], 0, 1) = \".\""
+      },
+      "next": {
+        "onPositive": "188",
+        "onNegative": "190"
+      }
+    },
+    {
+      "id": "190",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 8,
+      "y": 216,
+      "title": "Array add",
+      "args": {
+        "varArray": "allFiles",
+        "value": "scanLocalFile"
+      },
+      "next": {
+        "onComplete": "188"
+      }
+    },
+    {
+      "id": "180",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -9,
+      "y": 183,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "scanChildExcluded"
+      },
+      "next": {
+        "onComplete": "181"
+      }
+    },
+    {
+      "id": "181",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": -9,
+      "y": 189,
+      "title": "For each",
+      "args": {
+        "container": "excludedFolders",
+        "varEntryValue": "scanExcludeFolder"
+      },
+      "next": {
+        "onComplete": "184",
+        "onEachElement": "182"
+      }
+    },
+    {
+      "id": "184",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -9,
+      "y": 197,
+      "title": "Expression true?",
+      "args": {
+        "expression": "scanChildExcluded = 1"
+      },
+      "next": {
+        "onPositive": "185",
+        "onNegative": "178"
+      }
+    },
+    {
+      "id": "185",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 9,
+      "y": 197,
+      "title": "Variable set",
+      "args": {
+        "value": "scanPrunedExcluded + 1",
+        "variable": "scanPrunedExcluded"
+      },
+      "next": {
+        "onComplete": "196"
+      }
+    },
+    {
+      "id": "196",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 27,
+      "y": 194,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#scanExcludedExamples < 6"
+      },
+      "next": {
+        "onPositive": "197",
+        "onNegative": "177"
+      }
+    },
+    {
+      "id": "197",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 37,
+      "y": 194,
+      "title": "Array add",
+      "args": {
+        "varArray": "scanExcludedExamples",
+        "value": "scanChildFolder"
+      },
+      "next": {
+        "onComplete": "177"
+      }
+    },
+    {
+      "id": "178",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -9,
+      "y": 176,
+      "title": "Expression true?",
+      "args": {
+        "expression": "((substr(lowerCase(split(scanChildFolder, \"/\")[-1]), 0, 1) = \".\" || lowerCase(split(scanChildFolder, \"/\")[-1]) = \"smartorganizer\" || (replaceAll(sourceFolder, \"/+$\", \"\") = storage(\"primary\") && scanCurrentFolder = sourceFolder && contains([\"android\", \"dcim\", \"pictures\", \"movies\", \"music\", \"alarms\", \"ringtones\", \"notifications\", \"podcasts\", \"audiobooks\", \"recordings\"], lowerCase(split(scanChildFolder, \"/\")[-1])))) || (destinationRoot != sourceFolder && (scanChildFolder = destinationRoot || substr(scanChildFolder, 0, #destinationRoot + 1) = destinationRoot ++ \"/\"))) || contains([\"ytdlnis\", \"duplicates\"], lowerCase(split(scanChildFolder, \"/\")[-1]))"
+      },
+      "next": {
+        "onPositive": "198",
+        "onNegative": "186"
+      }
+    },
+    {
+      "id": "198",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 5,
+      "y": 162,
+      "title": "Expression true?",
+      "args": {
+        "expression": "substr(lowerCase(split(scanChildFolder, \"/\")[-1]), 0, 1) = \".\""
+      },
+      "next": {
+        "onPositive": "200",
+        "onNegative": "199"
+      }
+    },
+    {
+      "id": "200",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 21,
+      "y": 168,
+      "title": "Variable set",
+      "args": {
+        "value": "\"Hidden or app metadata\"",
+        "variable": "scanProtectionReason"
+      },
+      "next": {
+        "onComplete": "203"
+      }
+    },
+    {
+      "id": "203",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 43,
+      "y": 168,
+      "title": "Variable set",
+      "args": {
+        "value": "scanPrunedHidden + 1",
+        "variable": "scanPrunedHidden"
+      },
+      "next": {
+        "onComplete": "179"
+      }
+    },
+    {
+      "id": "179",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 7,
+      "y": 176,
+      "title": "Variable set",
+      "args": {
+        "value": "scanPrunedProtected + 1",
+        "variable": "scanPrunedProtected"
+      },
+      "next": {
+        "onComplete": "206"
+      }
+    },
+    {
+      "id": "206",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 55,
+      "y": 184,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#scanProtectedExamples < 6"
+      },
+      "next": {
+        "onPositive": "207",
+        "onNegative": "177"
+      }
+    },
+    {
+      "id": "207",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 65,
+      "y": 184,
+      "title": "Array add",
+      "args": {
+        "varArray": "scanProtectedExamples",
+        "value": "scanProtectionReason ++ \": \" ++ scanChildFolder"
+      },
+      "next": {
+        "onComplete": "177"
+      }
+    },
+    {
+      "id": "199",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 19,
+      "y": 162,
+      "title": "Expression true?",
+      "args": {
+        "expression": "replaceAll(sourceFolder, \"/+$\", \"\") = storage(\"primary\") && scanCurrentFolder = sourceFolder && contains([\"android\", \"dcim\", \"pictures\", \"movies\", \"music\", \"alarms\", \"ringtones\", \"notifications\", \"podcasts\", \"audiobooks\", \"recordings\"], lowerCase(split(scanChildFolder, \"/\")[-1]))"
+      },
+      "next": {
+        "onPositive": "201",
+        "onNegative": "202"
+      }
+    },
+    {
+      "id": "201",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 33,
+      "y": 168,
+      "title": "Variable set",
+      "args": {
+        "value": "\"Protected storage folder\"",
+        "variable": "scanProtectionReason"
+      },
+      "next": {
+        "onComplete": "204"
+      }
+    },
+    {
+      "id": "204",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 45,
+      "y": 174,
+      "title": "Variable set",
+      "args": {
+        "value": "scanPrunedRoot + 1",
+        "variable": "scanPrunedRoot"
+      },
+      "next": {
+        "onComplete": "179"
+      }
+    },
+    {
+      "id": "202",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 33,
+      "y": 174,
+      "title": "Variable set",
+      "args": {
+        "value": "\"Organizer-managed/safety folder\"",
+        "variable": "scanProtectionReason"
+      },
+      "next": {
+        "onComplete": "205"
+      }
+    },
+    {
+      "id": "205",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 45,
+      "y": 180,
+      "title": "Variable set",
+      "args": {
+        "value": "scanPrunedCategory + 1",
+        "variable": "scanPrunedCategory"
+      },
+      "next": {
+        "onComplete": "179"
+      }
+    },
+    {
+      "id": "186",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 9,
+      "y": 204,
+      "title": "Array add",
+      "args": {
+        "varArray": "scanQueue",
+        "value": "scanChildFolder"
+      },
+      "next": {
+        "onComplete": "177"
+      }
+    },
+    {
+      "id": "182",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 11,
+      "y": 189,
+      "title": "Expression true?",
+      "args": {
+        "expression": "scanChildFolder = scanExcludeFolder || substr(scanChildFolder, 0, #scanExcludeFolder + 1) = scanExcludeFolder ++ \"/\""
+      },
+      "next": {
+        "onPositive": "183",
+        "onNegative": "181"
+      }
+    },
+    {
+      "id": "183",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 25,
+      "y": 189,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "scanChildExcluded"
+      },
+      "next": {
+        "onComplete": "181"
+      }
+    },
+    {
+      "id": "23",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": -11,
+      "y": 136,
+      "title": "For each",
+      "args": {
+        "container": "allFiles",
+        "varEntryValue": "currentFile",
+        "varEntryIndex": "fileIndex"
+      },
+      "next": {
+        "onComplete": "24",
+        "onEachElement": "121"
+      }
+    },
+    {
+      "id": "24",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -4,
+      "y": 276,
+      "title": "Variable set",
+      "args": {
+        "value": "#movePlan",
+        "variable": "plannedCount"
+      },
+      "next": {
+        "onComplete": "25"
+      }
+    },
+    {
+      "id": "25",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 2,
+      "y": 283,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"REVIEW | Sorting plan\"",
+        "message": "\"SOURCE: \" ++ sourceFolder ++ \"\\n\\nSCAN SUMMARY\\nFolders opened: \" ++ scanDirsVisited ++ \"\\nUser-excluded subtrees: \" ++ scanPrunedExcluded ++ \"\\nAuto-protected subtrees: \" ++ scanPrunedProtected ++ \"\\n  - System/root: \" ++ scanPrunedRoot ++ \"\\n  - Organizer-managed/safety: \" ++ scanPrunedCategory ++ \"\\n  - Hidden/app metadata: \" ++ scanPrunedHidden ++ \"\\nFiles found: \" ++ #allFiles ++ \"\\nFiles skipped during planning: \" ++ skippedCount ++ \"\\nMOVES PLANNED: \" ++ plannedCount ++ \"\\nNaming: \" ++ [\"Keep original\", \"Name + Date\", \"Date + Name\"][sortMode] ++ \"\\n\\nUSER EXCLUSIONS (up to 6)\\n\" ++ (#scanExcludedExamples = 0 ? \"(none reached)\" : join(scanExcludedExamples, \"\\n\")) ++ \"\\n\\nAUTO-PROTECTED (up to 6)\\n\" ++ (#scanProtectedExamples = 0 ? \"(none reached)\" : join(scanProtectedExamples, \"\\n\")) ++ \"\\n\\nNothing has moved yet. Review protection carefully, ordinary category-named folders are not automatically blocked. Start sorting?\" ++ \"\\n\\nDESTINATION ROOT: \" ++ destinationRoot ++ \"\\nFILE SCOPE: \" ++ [\"Only unsorted\", \"All eligible\"][sortScope]",
+        "positive": "\"Start Sorting\"",
+        "negative": "\"Cancel\""
+      },
+      "next": {
+        "onPositive": "26",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "26",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 2,
+      "y": 293,
+      "title": "For each",
+      "args": {
+        "container": "movePlan",
+        "varEntryValue": "moveEntry",
+        "varEntryIndex": "moveIndex"
+      },
+      "next": {
+        "onComplete": "27",
+        "onEachElement": "28"
+      }
+    },
+    {
+      "id": "27",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 27,
+      "y": 303,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Smart Organizer — Results\"",
+        "message": "\"Sorting session finished.\\n\\n\" ++ \"Files planned: \" ++ plannedCount ++ \"\\nMoves recorded successful: \" ++ movedCount ++ \"\\nFiles skipped: \" ++ skippedCount ++ \"\\nOperations failed: \" ++ failedCount ++ \"\\n\\nHistory file:\\n\" ++ historyFile"
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "28",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 17,
+      "y": 295,
+      "title": "Variable set",
+      "args": {
+        "value": "moveEntry[0]",
+        "variable": "moveSource"
+      },
+      "next": {
+        "onComplete": "29"
+      }
+    },
+    {
+      "id": "29",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 14,
+      "y": 304,
+      "title": "Variable set",
+      "args": {
+        "value": "moveEntry[1]",
+        "variable": "moveDestination"
+      },
+      "next": {
+        "onComplete": "30"
+      }
+    },
+    {
+      "id": "30",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 2,
+      "y": 307,
+      "title": "Variable set",
+      "args": {
+        "value": "moveEntry[2]",
+        "variable": "moveDirectory"
+      },
+      "next": {
+        "onComplete": "31"
+      }
+    },
+    {
+      "id": "31",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 7,
+      "y": 313,
+      "title": "Expression true?",
+      "args": {
+        "expression": "moveSource != moveDestination"
+      },
+      "next": {
+        "onPositive": "32",
+        "onNegative": "34"
+      }
+    },
+    {
+      "id": "32",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 3,
+      "y": 319,
+      "title": "File exists?",
+      "args": {
+        "path": "moveSource",
+        "varType": "sourceType",
+        "varSize": "sourceSize",
+        "varLastModified": "sourceModified"
+      },
+      "next": {
+        "onPositive": "33",
+        "onNegative": "34"
+      }
+    },
+    {
+      "id": "33",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 7,
+      "y": 325,
+      "title": "File exists?",
+      "args": {
+        "path": "moveDestination"
+      },
+      "next": {
+        "onPositive": "34",
+        "onNegative": "35"
+      }
+    },
+    {
+      "id": "34",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 374,
+      "title": "Variable set",
+      "args": {
+        "value": "skippedCount + 1",
+        "variable": "skippedCount"
+      },
+      "next": {
+        "onComplete": "26"
+      }
+    },
+    {
+      "id": "35",
+      "type": "FailureCatch",
+      "typeId": 1263,
+      "x": 17,
+      "y": 343,
+      "title": "Failure catch",
+      "args": {
+        "retryLimit": "1",
+        "varFailureStatementId": "failureBlockId",
+        "varFailureType": "failureType",
+        "varFailureMessage": "failureMessage"
+      },
+      "next": {
+        "onComplete": "36",
+        "onFailure": "42"
+      }
+    },
+    {
+      "id": "36",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 7,
+      "y": 331,
+      "title": "File make directory",
+      "args": {
+        "path": "moveDirectory"
+      },
+      "next": {
+        "onComplete": "37"
+      }
+    },
+    {
+      "id": "37",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 6,
+      "y": 337,
+      "title": "File write",
+      "args": {
+        "targetFile": "historyFile",
+        "charset": "\"UTF-8\"",
+        "append": "1",
+        "content": "jsonEncode([\"PENDING\", moveIndex, moveSource, moveDestination, sourceSize, sourceModified]) ++ \"\\n\""
+      },
+      "next": {
+        "onComplete": "38"
+      }
+    },
+    {
+      "id": "38",
+      "type": "FileMove",
+      "typeId": 1067,
+      "x": 6,
+      "y": 351,
+      "title": "File move",
+      "args": {
+        "sourcePath": "moveSource",
+        "targetPath": "moveDestination",
+        "recursive": "0"
+      },
+      "next": {
+        "onComplete": "39"
+      }
+    },
+    {
+      "id": "39",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 17,
+      "y": 357,
+      "title": "File exists?",
+      "args": {
+        "path": "moveDestination",
+        "varType": "destinationType",
+        "varSize": "destinationSize"
+      },
+      "next": {
+        "onPositive": "40",
+        "onNegative": "42"
+      }
+    },
+    {
+      "id": "40",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 17,
+      "y": 365,
+      "title": "File write",
+      "args": {
+        "targetFile": "historyFile",
+        "charset": "\"UTF-8\"",
+        "append": "1",
+        "content": "jsonEncode([\"COMPLETED\", moveIndex, moveSource, moveDestination, destinationSize]) ++ \"\\n\""
+      },
+      "next": {
+        "onComplete": "41"
+      }
+    },
+    {
+      "id": "41",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 5,
+      "y": 373,
+      "title": "Variable set",
+      "args": {
+        "value": "movedCount + 1",
+        "variable": "movedCount"
+      },
+      "next": {
+        "onComplete": "26"
+      }
+    },
+    {
+      "id": "42",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 28,
+      "y": 336,
+      "title": "Variable set",
+      "args": {
+        "value": "failedCount + 1",
+        "variable": "failedCount"
+      },
+      "next": {
+        "onComplete": "26"
+      }
+    },
+    {
+      "id": "121",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -16,
+      "y": 128,
+      "title": "Expression true?",
+      "args": {
+        "expression": "((contains([\"android\", \"smartorganizer\", \".thumbnails\"], lowerCase(split(substr(currentFile, #sourceFolder + 1), \"/\")[0])) || substr(lowerCase(split(substr(currentFile, #sourceFolder + 1), \"/\")[0]), 0, 1) = \".\") || (destinationRoot != sourceFolder && substr(currentFile, 0, #destinationRoot + 1) = destinationRoot ++ \"/\")) || contains([\"ytdlnis\", \"duplicates\"], lowerCase(split(substr(currentFile, #sourceFolder + 1), \"/\")[0]))"
+      },
+      "next": {
+        "onPositive": "23",
+        "onNegative": "114"
+      }
+    },
+    {
+      "id": "114",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -4,
+      "y": 136,
+      "title": "Expression true?",
+      "args": {
+        "expression": "substr(currentFile, 0, #(sourceFolder ++ \"/Duplicates/\")) = sourceFolder ++ \"/Duplicates/\""
+      },
+      "next": {
+        "onPositive": "23",
+        "onNegative": "43"
+      }
+    },
+    {
+      "id": "43",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 9,
+      "y": 139,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "isExcluded"
+      },
+      "next": {
+        "onComplete": "44"
+      }
+    },
+    {
+      "id": "44",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 9,
+      "y": 153,
+      "title": "For each",
+      "args": {
+        "container": "excludedFolders",
+        "varEntryValue": "excludedPath"
+      },
+      "next": {
+        "onComplete": "45",
+        "onEachElement": "63"
+      }
+    },
+    {
+      "id": "45",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 9,
+      "y": 161,
+      "title": "Expression true?",
+      "args": {
+        "expression": "isExcluded = 1"
+      },
+      "next": {
+        "onPositive": "46",
+        "onNegative": "115"
+      }
+    },
+    {
+      "id": "46",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 167,
+      "title": "Variable set",
+      "args": {
+        "value": "skippedCount + 1",
+        "variable": "skippedCount"
+      },
+      "next": {
+        "onComplete": "23"
+      }
+    },
+    {
+      "id": "115",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -7,
+      "y": 169,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "isDuplicateCollision"
+      },
+      "next": {
+        "onComplete": "47"
+      }
+    },
+    {
+      "id": "47",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 173,
+      "title": "Variable set",
+      "args": {
+        "value": "split(currentFile, \"/\")[-1]",
+        "variable": "fileName"
+      },
+      "next": {
+        "onComplete": "48"
+      }
+    },
+    {
+      "id": "48",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 179,
+      "title": "Variable set",
+      "args": {
+        "value": "matches(fileName, \".*\\\\.[^. ]+( \\\\([0-9]+\\\\))?$\") != null ? lowerCase(replaceAll(fileName, \"^.*\\\\.([^. ]+)( \\\\([0-9]+\\\\))?$\", \"$1\")) : \"\"",
+        "variable": "extension"
+      },
+      "next": {
+        "onComplete": "49"
+      }
+    },
+    {
+      "id": "49",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 185,
+      "title": "Variable set",
+      "args": {
+        "value": "matches(extension, \"^(mp4|mkv|avi|mov|webm|wmv|flv|m4v|3gp|ts|mpeg|mpg)$\") != null ? \"Videos\" : matches(extension, \"^(jpg|jpeg|png|gif|webp|heic|heif|bmp|tif|tiff|avif|dng|cr2|nef|arw)$\") != null ? \"Images\" : matches(extension, \"^(mp3|flac|wav|aac|m4a|ogg|opus|wma|aiff|alac|mid|midi)$\") != null ? \"Audio\" : matches(extension, \"^(pdf|doc|docx|txt|rtf|odt)$\") != null ? \"Documents\" : matches(extension, \"^(xls|xlsx|csv|ods)$\") != null ? \"Spreadsheets\" : matches(extension, \"^(ppt|pptx|odp)$\") != null ? \"Presentations\" : matches(extension, \"^(zip|rar|7z|tar|gz|bz2|xz|zst)$\") != null ? \"Archives\" : matches(extension, \"^(apk|xapk|apks|aab)$\") != null ? \"Applications\" : matches(extension, \"^(epub|mobi|azw|azw3|fb2)$\") != null ? \"Ebooks\" : matches(extension, \"^(py|js|html|css|java|c|cpp|php|sh|ps1)$\") != null ? \"Code\" : matches(extension, \"^(ttf|otf|woff|woff2)$\") != null ? \"Fonts\" : matches(extension, \"^(srt|vtt|ass|ssa|sub|smi)$\") != null ? \"Subtitles\" : matches(extension, \"^(db|sqlite|sqlite3|sql|mdb|accdb)$\") != null ? \"Databases\" : matches(extension, \"^(psd|ai|eps|svg|fig|sketch|blend|dwg|dxf)$\") != null ? \"Design\" : matches(extension, \"^(json|yaml|yml|xml|toml|ini|cfg|conf|properties)$\") != null ? \"Configurations\" : matches(extension, \"^(iso|img|vhd|vhdx|vmdk)$\") != null ? \"Disk Images\" : matches(extension, \"^(bak|backup|ab|tib|bkf)$\") != null ? \"Backups\" : matches(extension, \"^(torrent)$\") != null ? \"Torrents\" : matches(extension, \"^(flo|floz|tasker|prf)$\") != null ? \"Automation\" : matches(extension, \"^(kwgt|klwp|kwch)$\") != null ? \"Widgets\" : matches(extension, \"^(ovpn|wireguard)$\") != null ? \"VPN\" : matches(extension, \"^(crt|cer|pem|p12|pfx|der|key)$\") != null ? \"Certificates\" : matches(extension, \"^(peq-settings|preset|peace)$\") != null ? \"Audio Presets\" : matches(extension, \"^(1dmbak|poweramp-backup|backup|bak|ab|tib|bkf)$\") != null ? \"Backups\" : extension = \"\" ? \"No Extension\" : \"Unknown Extensions/\" ++ upperCase(extension)",
+        "variable": "category"
+      },
+      "next": {
+        "onComplete": "338"
+      }
+    },
+    {
+      "id": "338",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 12,
+      "y": 173,
+      "title": "Variable set",
+      "args": {
+        "value": "lowerCase(category) = \"archives\" ? \"Archives\" : lowerCase(category) = \"audio\" ? \"Audio\" : lowerCase(category) = \"backups\" ? \"Backups\" : lowerCase(category) = \"code\" ? \"Code\" : lowerCase(category) = \"documents\" ? \"Documents\" : lowerCase(category) = \"duplicates\" ? \"Duplicates\" : lowerCase(category) = \"ebooks\" ? \"E-Books\" : lowerCase(category) = \"e-books\" ? \"E-Books\" : lowerCase(category) = \"images\" ? \"Images\" : lowerCase(category) = \"no extension\" ? \"No extension\" : lowerCase(category) = \"others\" ? \"Others\" : lowerCase(category) = \"other\" ? \"Others\" : lowerCase(category) = \"subtitles\" ? \"Subtitles\" : lowerCase(category) = \"unknown extensions\" ? \"Unknown Extensions\" : lowerCase(category) = \"videos\" ? \"Videos\" : category",
+        "variable": "category"
+      },
+      "next": {
+        "onComplete": "257"
+      }
+    },
+    {
+      "id": "257",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 35,
+      "y": 192,
+      "title": "Expression true?",
+      "args": {
+        "expression": "sortScope = 0 && substr(currentFile, 0, #sourceFolder + 1) = sourceFolder ++ \"/\" && (lowerCase(split(substr(currentFile, #sourceFolder + 1), \"/\")[0]) = \"ebooks\" ? \"e-books\" : lowerCase(split(substr(currentFile, #sourceFolder + 1), \"/\")[0])) = lowerCase(category)"
+      },
+      "next": {
+        "onPositive": "46",
+        "onNegative": "50"
+      }
+    },
+    {
+      "id": "50",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 191,
+      "title": "Variable set",
+      "args": {
+        "value": "contains(folderAliasMap, lowerCase(category)) ? folderAliasMap[lowerCase(category)] : destinationRoot ++ \"/\" ++ category",
+        "variable": "categoryPath"
+      },
+      "next": {
+        "onComplete": "51"
+      }
+    },
+    {
+      "id": "51",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": -9,
+      "y": 251,
+      "title": "File exists?",
+      "args": {
+        "path": "currentFile",
+        "varLastModified": "fileModified"
+      },
+      "next": {
+        "onPositive": "52",
+        "onNegative": "23"
+      }
+    },
+    {
+      "id": "52",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 257,
+      "title": "Variable set",
+      "args": {
+        "value": "dateFormat(fileModified, \"yyyy-MM-dd\")",
+        "variable": "dateText"
+      },
+      "next": {
+        "onComplete": "53"
+      }
+    },
+    {
+      "id": "53",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 263,
+      "title": "Variable set",
+      "args": {
+        "value": "extension = \"\" ? fileName : replaceAll(fileName, \"\\\\.[^. ]+( \\\\([0-9]+\\\\))?$\", \"\")",
+        "variable": "baseName"
+      },
+      "next": {
+        "onComplete": "136"
+      }
+    },
+    {
+      "id": "136",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 6,
+      "y": 266,
+      "title": "Variable set",
+      "args": {
+        "value": "replaceAll(replaceAll(baseName, \"([0-9]{4}-[0-9]{2}-[0-9]{2})\\\\1$\", \"$1\"), \"(?<!_)([0-9]{4}-[0-9]{2}-[0-9]{2})$\", \"_$1\")",
+        "variable": "normalizedBaseName"
+      },
+      "next": {
+        "onComplete": "54"
+      }
+    },
+    {
+      "id": "54",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 269,
+      "title": "Variable set",
+      "args": {
+        "value": "sortMode = 0 ? fileName : (matches(normalizedBaseName, \".*_[0-9]{4}-[0-9]{2}-[0-9]{2}$\") != null) || (matches(normalizedBaseName, \"[0-9]{4}-[0-9]{2}-[0-9]{2}_.*\") != null) ? normalizedBaseName ++ (extension = \"\" ? \"\" : substr(fileName, #baseName)) : sortMode = 1 ? normalizedBaseName ++ \"_\" ++ dateText ++ (extension = \"\" ? \"\" : substr(fileName, #baseName)) : dateText ++ \"_\" ++ normalizedBaseName ++ (extension = \"\" ? \"\" : substr(fileName, #baseName))",
+        "variable": "newFileName"
+      },
+      "next": {
+        "onComplete": "55"
+      }
+    },
+    {
+      "id": "55",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 6,
+      "y": 204,
+      "title": "Variable set",
+      "args": {
+        "value": "categoryPath ++ \"/\" ++ newFileName",
+        "variable": "destinationFile"
+      },
+      "next": {
+        "onComplete": "258"
+      }
+    },
+    {
+      "id": "258",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 16,
+      "y": 212,
+      "title": "Expression true?",
+      "args": {
+        "expression": "destinationFile = currentFile"
+      },
+      "next": {
+        "onPositive": "46",
+        "onNegative": "56"
+      }
+    },
+    {
+      "id": "56",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 12,
+      "y": 210,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "collisionNumber"
+      },
+      "next": {
+        "onComplete": "57"
+      }
+    },
+    {
+      "id": "57",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 12,
+      "y": 218,
+      "title": "File exists?",
+      "args": {
+        "path": "destinationFile"
+      },
+      "next": {
+        "onPositive": "116",
+        "onNegative": "60"
+      }
+    },
+    {
+      "id": "116",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -14,
+      "y": 222,
+      "title": "Expression true?",
+      "args": {
+        "expression": "isDuplicateCollision = 0"
+      },
+      "next": {
+        "onPositive": "117",
+        "onNegative": "58"
+      }
+    },
+    {
+      "id": "117",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -14,
+      "y": 228,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "isDuplicateCollision"
+      },
+      "next": {
+        "onComplete": "118"
+      }
+    },
+    {
+      "id": "118",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -14,
+      "y": 234,
+      "title": "Variable set",
+      "args": {
+        "value": "contains(collisionAliasMap, lowerCase(category)) ? collisionAliasMap[lowerCase(category)] : collisionRoot ++ \"/\" ++ category",
+        "variable": "categoryPath"
+      },
+      "next": {
+        "onComplete": "119"
+      }
+    },
+    {
+      "id": "119",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -14,
+      "y": 240,
+      "title": "Variable set",
+      "args": {
+        "value": "categoryPath ++ \"/\" ++ newFileName",
+        "variable": "destinationFile"
+      },
+      "next": {
+        "onComplete": "120"
+      }
+    },
+    {
+      "id": "120",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": -14,
+      "y": 246,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "collisionNumber"
+      },
+      "next": {
+        "onComplete": "57"
+      }
+    },
+    {
+      "id": "58",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 225,
+      "title": "Variable set",
+      "args": {
+        "value": "categoryPath ++ \"/\" ++ (extension = \"\" ? newFileName : replaceAll(newFileName, \"\\\\.[^.]+$\", \"\")) ++ \"_\" ++ collisionNumber ++ (extension = \"\" ? \"\" : \".\" ++ extension)",
+        "variable": "destinationFile"
+      },
+      "next": {
+        "onComplete": "59"
+      }
+    },
+    {
+      "id": "59",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 231,
+      "title": "Variable set",
+      "args": {
+        "value": "collisionNumber + 1",
+        "variable": "collisionNumber"
+      },
+      "next": {
+        "onComplete": "57"
+      }
+    },
+    {
+      "id": "60",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 11,
+      "y": 229,
+      "title": "Expression true?",
+      "args": {
+        "expression": "contains(plannedDestinations, destinationFile)"
+      },
+      "next": {
+        "onPositive": "116",
+        "onNegative": "61"
+      }
+    },
+    {
+      "id": "61",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 6,
+      "y": 239,
+      "title": "Array add",
+      "args": {
+        "varArray": "movePlan",
+        "value": "[currentFile, destinationFile, categoryPath]"
+      },
+      "next": {
+        "onComplete": "62"
+      }
+    },
+    {
+      "id": "62",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 1,
+      "y": 245,
+      "title": "Array add",
+      "args": {
+        "varArray": "plannedDestinations",
+        "value": "destinationFile"
+      },
+      "next": {
+        "onComplete": "23"
+      }
+    },
+    {
+      "id": "63",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": -11,
+      "y": 145,
+      "title": "Expression true?",
+      "args": {
+        "expression": "substr(currentFile, 0, #excludedPath + 1) = excludedPath ++ \"/\""
+      },
+      "next": {
+        "onPositive": "64",
+        "onNegative": "44"
+      }
+    },
+    {
+      "id": "64",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1,
+      "y": 155,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "isExcluded"
+      },
+      "next": {
+        "onComplete": "44"
+      }
+    },
+    {
+      "id": "22",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 1,
+      "y": 127,
+      "title": "File list",
+      "args": {
+        "path": "sourceFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "allFiles"
+      },
+      "next": {
+        "onComplete": "169"
+      }
+    },
+    {
+      "id": "169",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 13,
+      "y": 135,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "scanDirsVisited"
+      },
+      "next": {
+        "onComplete": "23"
+      }
+    },
+    {
+      "id": "351",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 70,
+      "y": 70,
+      "title": "Variable set",
+      "args": {
+        "value": "(lowerCase(split(existingCollisionDir, \"/\")[-1]) = \"ebooks\" ? \"e-books\" : lowerCase(split(existingCollisionDir, \"/\")[-1]) = \"other\" ? \"others\" : lowerCase(split(existingCollisionDir, \"/\")[-1]))",
+        "variable": "collisionAliasKey"
+      },
+      "next": {
+        "onComplete": "352"
+      }
+    },
+    {
+      "id": "352",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 75,
+      "y": 70,
+      "title": "Expression true?",
+      "args": {
+        "expression": "!contains(collisionAliasMap, collisionAliasKey) || lowerCase(split(existingCollisionDir, \"/\")[-1]) = collisionAliasKey"
+      },
+      "next": {
+        "onPositive": "353",
+        "onNegative": "350"
+      }
+    },
+    {
+      "id": "353",
+      "type": "DictionaryPut",
+      "typeId": 1055,
+      "x": 80,
+      "y": 70,
+      "title": "Dictionary put",
+      "args": {
+        "key": "collisionAliasKey",
+        "varDictionary": "collisionAliasMap",
+        "value": "existingCollisionDir"
+      },
+      "next": {
+        "onComplete": "350"
+      }
+    },
+    {
+      "id": "343",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 30,
+      "y": 66,
+      "title": "Variable set",
+      "args": {
+        "value": "(lowerCase(split(destExistingDir, \"/\")[-1]) = \"ebooks\" ? \"e-books\" : lowerCase(split(destExistingDir, \"/\")[-1]) = \"other\" ? \"others\" : lowerCase(split(destExistingDir, \"/\")[-1]))",
+        "variable": "destAliasKey"
+      },
+      "next": {
+        "onComplete": "344"
+      }
+    },
+    {
+      "id": "344",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 35,
+      "y": 66,
+      "title": "Expression true?",
+      "args": {
+        "expression": "!contains(folderAliasMap, destAliasKey) || lowerCase(split(destExistingDir, \"/\")[-1]) = destAliasKey"
+      },
+      "next": {
+        "onPositive": "345",
+        "onNegative": "342"
+      }
+    },
+    {
+      "id": "345",
+      "type": "DictionaryPut",
+      "typeId": 1055,
+      "x": 40,
+      "y": 66,
+      "title": "Dictionary put",
+      "args": {
+        "key": "destAliasKey",
+        "varDictionary": "folderAliasMap",
+        "value": "destExistingDir"
+      },
+      "next": {
+        "onComplete": "342"
+      }
+    },
+    {
+      "id": "239",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 216,
+      "y": 39,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Could not save settings\"",
+        "message": "\"The settings file could not be written. Sorting is still available.\\n\\n\" ++ profileSaveErrorMessage"
+      },
+      "next": {
+        "onComplete": "13"
+      }
+    },
+    {
+      "id": "148",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 57,
+      "y": 87,
+      "title": "Expression true?",
+      "args": {
+        "expression": "excludeActionChoice[0] = 1"
+      },
+      "next": {
+        "onPositive": "150",
+        "onNegative": "149"
+      }
+    },
+    {
+      "id": "150",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 70,
+      "y": 87,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#directoryPaths > 0"
+      },
+      "next": {
+        "onPositive": "151",
+        "onNegative": "153"
+      }
+    },
+    {
+      "id": "151",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 84,
+      "y": 87,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"OPEN | \" ++ excludeBrowsePath",
+        "choiceTitles": "excludeFolderLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "excludeBrowseSelection"
+      },
+      "next": {
+        "onPositive": "152",
+        "onNegative": "146"
+      }
+    },
+    {
+      "id": "152",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 84,
+      "y": 93,
+      "title": "Variable set",
+      "args": {
+        "value": "directoryPaths[excludeBrowseSelection[0]]",
+        "variable": "excludeBrowsePath"
+      },
+      "next": {
+        "onComplete": "9"
+      }
+    },
+    {
+      "id": "153",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 84,
+      "y": 80,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"No subfolders\"",
+        "message": "\"This folder has no direct subfolders. Use Up or Finish.\""
+      },
+      "next": {
+        "onComplete": "146"
+      }
+    },
+    {
+      "id": "149",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 57,
+      "y": 93,
+      "title": "Expression true?",
+      "args": {
+        "expression": "excludeActionChoice[0] = 2"
+      },
+      "next": {
+        "onPositive": "154",
+        "onNegative": "156"
+      }
+    },
+    {
+      "id": "154",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 70,
+      "y": 99,
+      "title": "Expression true?",
+      "args": {
+        "expression": "excludeBrowsePath = sourceFolder"
+      },
+      "next": {
+        "onPositive": "146",
+        "onNegative": "155"
+      }
+    },
+    {
+      "id": "155",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 84,
+      "y": 101,
+      "title": "Variable set",
+      "args": {
+        "value": "replaceAll(excludeBrowsePath, \"/[^/]+$\", \"\")",
+        "variable": "excludeBrowsePath"
+      },
+      "next": {
+        "onComplete": "9"
+      }
+    },
+    {
+      "id": "156",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 70,
+      "y": 106,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Selected folder exclusions\"",
+        "message": "#excludedFolders = 0 ? \"No folders excluded yet.\" : join(excludedFolders, \"\\n\")"
+      },
+      "next": {
+        "onComplete": "146"
+      }
+    },
+    {
+      "id": "142",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 23,
+      "y": 72,
+      "title": "Array add",
+      "args": {
+        "varArray": "excludeFolderLabels",
+        "value": "split(excludeCandidatePath, \"/\")[-1]"
+      },
+      "next": {
+        "onComplete": "143"
+      }
+    },
+    {
+      "id": "143",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 23,
+      "y": 78,
+      "title": "Expression true?",
+      "args": {
+        "expression": "contains(excludedFolders, excludeCandidatePath)"
+      },
+      "next": {
+        "onPositive": "144",
+        "onNegative": "141"
+      }
+    },
+    {
+      "id": "144",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 23,
+      "y": 84,
+      "title": "Array add",
+      "args": {
+        "varArray": "excludePreselected",
+        "value": "excludeCandidateIndex"
+      },
+      "next": {
+        "onComplete": "141"
+      }
+    },
+    {
+      "id": "65",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 8,
+      "y": 72,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "excludedFolders"
+      },
+      "next": {
+        "onComplete": "236"
+      }
+    },
+    {
+      "id": "66",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 8,
+      "y": 48,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "recursiveMode"
+      },
+      "next": {
+        "onComplete": "137"
+      }
+    },
+    {
+      "id": "361",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 830,
+      "y": 62,
+      "title": "Expression true?",
+      "args": {
+        "expression": "legacyProfileChecked = 0"
+      },
+      "next": {
+        "onPositive": "362",
+        "onNegative": "357"
+      }
+    },
+    {
+      "id": "362",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 845,
+      "y": 70,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "legacyProfileChecked"
+      },
+      "next": {
+        "onComplete": "363"
+      }
+    },
+    {
+      "id": "363",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 860,
+      "y": 77,
+      "title": "File list",
+      "args": {
+        "path": "storage(\"primary\", \"SmartOrganizer/Settings\")",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "settingsCandidates"
+      },
+      "next": {
+        "onComplete": "215"
+      }
+    },
+    {
+      "id": "357",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 790,
+      "y": 36,
+      "title": "Expression true?",
+      "args": {
+        "expression": "presetIntent = 1"
+      },
+      "next": {
+        "onPositive": "358",
+        "onNegative": "5"
+      }
+    },
+    {
+      "id": "358",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 805,
+      "y": 43,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"No matching saved presets\"",
+        "message": "\"No presets were found for this source folder. Please configure it manually. You can save the setup for next time.\""
+      },
+      "next": {
+        "onComplete": "5"
+      }
+    },
+    {
+      "id": "219",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 130,
+      "y": 44,
+      "title": "Expression true?",
+      "args": {
+        "expression": "matches(split(profileCandidate, \"/\")[-1], \"^profile_[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}__.*\\\\.json$\") != null && contains(split(profileCandidate, \"/\")[-1], \"__\" ++ profileSourceTag ++ \"__\")"
+      },
+      "next": {
+        "onPositive": "220",
+        "onNegative": "218"
+      }
+    },
+    {
+      "id": "220",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 145,
+      "y": 44,
+      "title": "Array add",
+      "args": {
+        "varArray": "savedProfileFiles",
+        "value": "profileCandidate"
+      },
+      "next": {
+        "onComplete": "221"
+      }
+    },
+    {
+      "id": "221",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 145,
+      "y": 50,
+      "title": "Array add",
+      "args": {
+        "varArray": "savedProfileLabels",
+        "value": "replaceAll(split(profileCandidate, \"/\")[-1], \"^profile_([0-9]{4}-[0-9]{2}-[0-9]{2})_([0-9]{2})-([0-9]{2})-([0-9]{2})__(.*)__[0-9a-f]{8}\\\\.json$\", \"$1 $2:$3:$4 | $5\")"
+      },
+      "next": {
+        "onComplete": "218"
+      }
+    },
+    {
+      "id": "250",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 136,
+      "y": 73,
+      "title": "Variable set",
+      "args": {
+        "value": "sourceFolder",
+        "variable": "destinationRoot"
+      },
+      "next": {
+        "onComplete": "252"
+      }
+    },
+    {
+      "id": "246",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 123,
+      "y": 46,
+      "title": "Variable set",
+      "args": {
+        "value": "sourceFolder",
+        "variable": "destinationRoot"
+      },
+      "next": {
+        "onComplete": "247"
+      }
+    },
+    {
+      "id": "247",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 135,
+      "y": 46,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "sortScope"
+      },
+      "next": {
+        "onComplete": "208"
+      }
+    },
+    {
+      "id": "443",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 990,
+      "y": 186,
+      "title": "File exists?",
+      "args": {
+        "path": "sourceFolder",
+        "varType": "presetSourceType"
+      },
+      "next": {
+        "onPositive": "444",
+        "onNegative": "445"
+      }
+    },
+    {
+      "id": "444",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1000,
+      "y": 194,
+      "title": "Expression true?",
+      "args": {
+        "expression": "presetSourceType = 2"
+      },
+      "next": {
+        "onPositive": "230",
+        "onNegative": "445"
+      }
+    },
+    {
+      "id": "230",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 155,
+      "y": 86,
+      "title": "Expression true?",
+      "args": {
+        "expression": "(type(profileData) = \"array\" && ((#profileData = 6 && profileData[0] = 1) || (#profileData = 8 && profileData[0] = 2)) && profileData[1] = sourceFolder && type(profileData[2]) = \"number\" && (profileData[2] = 0 || profileData[2] = 1) && type(profileData[3]) = \"number\" && profileData[3] >= 0 && profileData[3] <= 2 && type(profileData[4]) = \"array\" && type(profileData[5]) = \"array\" && (#profileData = 6 || (type(profileData[6]) = \"string\" && type(profileData[7]) = \"number\" && (profileData[7] = 0 || profileData[7] = 1) && (organizeAction = 1 || profileData[6] = sourceFolder) && profileData[6] != storage(\"primary\", \"SmartOrganizer\") && substr(profileData[6], 0, #storage(\"primary\", \"SmartOrganizer\") + 1) != storage(\"primary\", \"SmartOrganizer\") ++ \"/\" && profileData[6] != storage(\"primary\", \"Android\") && substr(profileData[6], 0, #storage(\"primary\", \"Android\") + 1) != storage(\"primary\", \"Android\") ++ \"/\"))) && (organizeAction = 1 || #profileData = 6 || profileData[6] = sourceFolder)"
+      },
+      "next": {
+        "onPositive": "232",
+        "onNegative": "231"
+      }
+    },
+    {
+      "id": "232",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 155,
+      "y": 92,
+      "title": "Variable set",
+      "args": {
+        "value": "profileData[2]",
+        "variable": "recursiveMode"
+      },
+      "next": {
+        "onComplete": "233"
+      }
+    },
+    {
+      "id": "233",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 155,
+      "y": 98,
+      "title": "Variable set",
+      "args": {
+        "value": "profileData[3]",
+        "variable": "sortMode"
+      },
+      "next": {
+        "onComplete": "234"
+      }
+    },
+    {
+      "id": "234",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 155,
+      "y": 104,
+      "title": "Variable set",
+      "args": {
+        "value": "profileData[4]",
+        "variable": "excludedFolders"
+      },
+      "next": {
+        "onComplete": "259"
+      }
+    },
+    {
+      "id": "259",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 180,
+      "y": 114,
+      "title": "Expression true?",
+      "args": {
+        "expression": "profileData[0] = 2"
+      },
+      "next": {
+        "onPositive": "260",
+        "onNegative": "235"
+      }
+    },
+    {
+      "id": "260",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 195,
+      "y": 114,
+      "title": "Variable set",
+      "args": {
+        "value": "profileData[6]",
+        "variable": "destinationRoot"
+      },
+      "next": {
+        "onComplete": "261"
+      }
+    },
+    {
+      "id": "261",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 195,
+      "y": 120,
+      "title": "Variable set",
+      "args": {
+        "value": "profileData[7]",
+        "variable": "sortScope"
+      },
+      "next": {
+        "onComplete": "235"
+      }
+    },
+    {
+      "id": "235",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 155,
+      "y": 110,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"LOADED | Sorting setup\"",
+        "message": "\"Source: \" ++ sourceFolder ++ \"\\nDestination: \" ++ destinationRoot ++ \"\\nScope: \" ++ [\"Only unsorted\", \"All eligible\"][sortScope] ++ \"\\nFilename mode: \" ++ [\"Keep original\", \"Name + Date\", \"Date + Name\"][sortMode] ++ \"\\nRecursive: \" ++ (recursiveMode = 1 ? \"Yes\" : \"No\") ++ \"\\nExclusions: \" ++ #excludedFolders ++ \"\\n\\nReview exclusions before scanning.\""
+      },
+      "next": {
+        "onComplete": "359"
+      }
+    },
+    {
+      "id": "359",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 810,
+      "y": 53,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"01 / 02 | Review loaded preset\"",
+        "message": "\"SOURCE: \" ++ sourceFolder ++ \"\\nDESTINATION: \" ++ destinationRoot ++ \"\\nSCOPE: \" ++ [\"Only unsorted\", \"All eligible\"][sortScope] ++ \"\\nNAMING: \" ++ [\"Keep original\", \"Name + Date\", \"Date + Name\"][sortMode] ++ \"\\nRECURSION: \" ++ (recursiveMode = 1 ? \"Yes\" : \"No\") ++ \"\\nEXCLUDED: \" ++ #excludedFolders ++ \"\\n\" ++ (#excludedFolders = 0 ? \"(none)\" : join(excludedFolders, \"\\n\")) ++ \"\\n\\nApply this setup?\"",
+        "positive": "\"Apply preset\"",
+        "negative": "\"Configure manually\""
+      },
+      "next": {
+        "onPositive": "13",
+        "onNegative": "5"
+      }
+    },
+    {
+      "id": "231",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 170,
+      "y": 86,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Saved setup belongs to another folder\"",
+        "message": "\"This JSON does not match the required format for this menu, or contains unsafe settings. Choose another saved preset or start manually.\""
+      },
+      "next": {
+        "onComplete": "419"
+      }
+    },
+    {
+      "id": "445",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1010,
+      "y": 202,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Saved source folder unavailable\"",
+        "message": "\"The source folder in this preset is missing or cannot be accessed. Select a source folder manually.\""
+      },
+      "next": {
+        "onComplete": "4"
+      }
+    },
+    {
+      "id": "437",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 950,
+      "y": 154,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Invalid sorting preset\"",
+        "message": "\"This JSON is not a supported sorting preset. No files were changed. Select another preset or configure manually.\""
+      },
+      "next": {
+        "onComplete": "419"
+      }
+    },
+    {
+      "id": "227",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 169,
+      "y": 72,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Could not read saved setup\"",
+        "message": "\"Unable to open or decode the selected settings file. Please configure the folder manually.\\n\\n\" ++ profileLoadErrorMessage"
+      },
+      "next": {
+        "onComplete": "419"
+      }
+    },
+    {
+      "id": "435",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 930,
+      "y": 138,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"No saved presets in this folder\"",
+        "message": "\"No profile_*.json files found inside \" ++ settingsFolder ++ \"\\n\\nChoose Browse elsewhere, or Configure manually.\""
+      },
+      "next": {
+        "onComplete": "419"
+      }
+    },
+    {
+      "id": "428",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 860,
+      "y": 82,
+      "title": "Expression true?",
+      "args": {
+        "expression": "matches(split(directOrganizeCandidate, \"/\")[-1], \"^profile_.*\\\\.json$\") != null"
+      },
+      "next": {
+        "onPositive": "429",
+        "onNegative": "427"
+      }
+    },
+    {
+      "id": "429",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 870,
+      "y": 90,
+      "title": "Array add",
+      "args": {
+        "varArray": "directOrganizePaths",
+        "value": "directOrganizeCandidate"
+      },
+      "next": {
+        "onComplete": "430"
+      }
+    },
+    {
+      "id": "430",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 880,
+      "y": 98,
+      "title": "Array add",
+      "args": {
+        "varArray": "directOrganizeLabels",
+        "value": "split(directOrganizeCandidate, \"/\")[-1]"
+      },
+      "next": {
+        "onComplete": "427"
+      }
+    },
+    {
+      "id": "421",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 790,
+      "y": 26,
+      "title": "Expression true?",
+      "args": {
+        "expression": "organizePresetRoute[0] = 1"
+      },
+      "next": {
+        "onPositive": "434",
+        "onNegative": "4"
+      }
+    },
+    {
+      "id": "434",
+      "type": "FilePick",
+      "typeId": 1068,
+      "x": 920,
+      "y": 130,
+      "title": "File pick?",
+      "args": {
+        "startActivity": "1",
+        "types": "1",
+        "writable": "0",
+        "varPickedPath": "profileSelectedPath"
+      },
+      "next": {
+        "onPositive": "226",
+        "onNegative": "419"
+      }
+    },
+    {
+      "id": "355",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 760,
+      "y": 19,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "presetIntent"
+      },
+      "next": {
+        "onComplete": "4"
+      }
+    },
+    {
+      "id": "243",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 10,
+      "y": 14,
+      "title": "Expression true?",
+      "args": {
+        "expression": "mainMenuSelection[0] = 1"
+      },
+      "next": {
+        "onPositive": "244",
+        "onNegative": "67"
+      }
+    },
+    {
+      "id": "244",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 30,
+      "y": 14,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "organizeAction"
+      },
+      "next": {
+        "onComplete": "223"
+      }
+    },
+    {
+      "id": "67",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 9,
+      "y": 18,
+      "title": "Expression true?",
+      "args": {
+        "expression": "mainMenuSelection[0] = 2"
+      },
+      "next": {
+        "onPositive": "473",
+        "onNegative": "122"
+      }
+    },
+    {
+      "id": "473",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 1480,
+      "y": 70,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"03 | Undo — Select mode\"",
+        "choiceTitles": "[\"01 | Organize files\", \"02 | Move & organize\", \"06 | Find duplicates\", \"Legacy | Older unclassified sessions\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "undoHistoryMode"
+      },
+      "next": {
+        "onPositive": "77",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "77",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 26,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/History\") ++ (undoHistoryMode[0] = 0 ? \"/01\" : undoHistoryMode[0] = 1 ? \"/02\" : undoHistoryMode[0] = 2 ? \"/06\" : \"\")",
+        "variable": "historyFolder"
+      },
+      "next": {
+        "onComplete": "78"
+      }
+    },
+    {
+      "id": "78",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 24,
+      "y": 32,
+      "title": "File exists?",
+      "args": {
+        "path": "historyFolder"
+      },
+      "next": {
+        "onPositive": "79",
+        "onNegative": "75"
+      }
+    },
+    {
+      "id": "79",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 24,
+      "y": 38,
+      "title": "File list",
+      "args": {
+        "path": "historyFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "undoHistoryFiles"
+      },
+      "next": {
+        "onComplete": "128"
+      }
+    },
+    {
+      "id": "128",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 43,
+      "title": "Variable set",
+      "args": {
+        "value": "sort(undoHistoryFiles, \"r\")",
+        "variable": "undoHistoryFiles"
+      },
+      "next": {
+        "onComplete": "129"
+      }
+    },
+    {
+      "id": "129",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 49,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "undoHistoryLabels"
+      },
+      "next": {
+        "onComplete": "130"
+      }
+    },
+    {
+      "id": "130",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 36,
+      "y": 55,
+      "title": "For each",
+      "args": {
+        "container": "undoHistoryFiles",
+        "varEntryValue": "undoHistoryEntry"
+      },
+      "next": {
+        "onComplete": "80",
+        "onEachElement": "131"
+      }
+    },
+    {
+      "id": "80",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 24,
+      "y": 44,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#undoHistoryFiles > 0"
+      },
+      "next": {
+        "onPositive": "81",
+        "onNegative": "75"
+      }
+    },
+    {
+      "id": "81",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 24,
+      "y": 50,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"03 | Undo — \" ++ [\"01\", \"02\", \"06\", \"Legacy\"][undoHistoryMode[0]] ++ \" sessions\"",
+        "choiceTitles": "undoHistoryLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "undoHistoryChoice"
+      },
+      "next": {
+        "onPositive": "82",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "82",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 56,
+      "title": "Variable set",
+      "args": {
+        "value": "undoHistoryFiles[undoHistoryChoice[0]]",
+        "variable": "historyFile"
+      },
+      "next": {
+        "onComplete": "83"
+      }
+    },
+    {
+      "id": "83",
+      "type": "FileRead",
+      "typeId": 1069,
+      "x": 24,
+      "y": 62,
+      "title": "File read text",
+      "args": {
+        "sourceFile": "historyFile",
+        "charset": "\"UTF-8\"",
+        "varContent": "undoHistoryText"
+      },
+      "next": {
+        "onComplete": "84"
+      }
+    },
+    {
+      "id": "84",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 24,
+      "y": 68,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Undo Previous Sorting\"",
+        "message": "\"Selected mode: \" ++ [\"01\", \"02\", \"06\", \"Legacy\"][undoHistoryMode[0]] ++ \"\\nJournal:\\n\" ++ historyFile ++ \"\\n\\nRestore completed moves in reverse order? Existing files will not be overwritten. Changed files may be skipped. Test on disposable files first.\"",
+        "positive": "\"Restore Files\"",
+        "negative": "\"Cancel\""
+      },
+      "next": {
+        "onPositive": "85",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "85",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 74,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "undoDoneIds"
+      },
+      "next": {
+        "onComplete": "86"
+      }
+    },
+    {
+      "id": "86",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 80,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "undoRestoredCount"
+      },
+      "next": {
+        "onComplete": "87"
+      }
+    },
+    {
+      "id": "87",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 86,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "undoSkippedCount"
+      },
+      "next": {
+        "onComplete": "88"
+      }
+    },
+    {
+      "id": "88",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 92,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "undoFailedCount"
+      },
+      "next": {
+        "onComplete": "89"
+      }
+    },
+    {
+      "id": "89",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 24,
+      "y": 98,
+      "title": "For each",
+      "args": {
+        "container": "reverse(split(undoHistoryText, \"\\n\"))",
+        "varEntryValue": "undoLine",
+        "varEntryIndex": "undoLineIndex"
+      },
+      "next": {
+        "onComplete": "113",
+        "onEachElement": "90"
+      }
+    },
+    {
+      "id": "113",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 24,
+      "y": 228,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Undo Results\"",
+        "message": "\"Session: \" ++ historyFile ++ \"\\n\\nRestored: \" ++ undoRestoredCount ++ \"\\nSkipped (missing, changed or already occupied): \" ++ undoSkippedCount ++ \"\\nFailures: \" ++ undoFailedCount ++ \"\\n\\nHistory has been updated with UNDONE entries.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "90",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 24,
+      "y": 104,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#undoLine > 2"
+      },
+      "next": {
+        "onPositive": "91",
+        "onNegative": "89"
+      }
+    },
+    {
+      "id": "91",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 24,
+      "y": 110,
+      "title": "Variable set",
+      "args": {
+        "value": "jsonDecode(undoLine)",
+        "variable": "undoRecord"
+      },
+      "next": {
+        "onComplete": "92"
+      }
+    },
+    {
+      "id": "92",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 24,
+      "y": 116,
+      "title": "Expression true?",
+      "args": {
+        "expression": "undoRecord[0] = \"UNDONE\""
+      },
+      "next": {
+        "onPositive": "93",
+        "onNegative": "94"
+      }
+    },
+    {
+      "id": "93",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 13,
+      "y": 122,
+      "title": "Array add",
+      "args": {
+        "varArray": "undoDoneIds",
+        "value": "undoRecord[1]"
+      },
+      "next": {
+        "onComplete": "89"
+      }
+    },
+    {
+      "id": "94",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 36,
+      "y": 122,
+      "title": "Expression true?",
+      "args": {
+        "expression": "undoRecord[0] = \"COMPLETED\""
+      },
+      "next": {
+        "onPositive": "95",
+        "onNegative": "89"
+      }
+    },
+    {
+      "id": "95",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 36,
+      "y": 128,
+      "title": "Expression true?",
+      "args": {
+        "expression": "contains(undoDoneIds, undoRecord[1])"
+      },
+      "next": {
+        "onPositive": "89",
+        "onNegative": "96"
+      }
+    },
+    {
+      "id": "96",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 134,
+      "title": "Variable set",
+      "args": {
+        "value": "undoRecord[3]",
+        "variable": "undoFrom"
+      },
+      "next": {
+        "onComplete": "97"
+      }
+    },
+    {
+      "id": "97",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 140,
+      "title": "Variable set",
+      "args": {
+        "value": "undoRecord[2]",
+        "variable": "undoTo"
+      },
+      "next": {
+        "onComplete": "98"
+      }
+    },
+    {
+      "id": "98",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 146,
+      "title": "Variable set",
+      "args": {
+        "value": "undoRecord[4]",
+        "variable": "undoExpectedSize"
+      },
+      "next": {
+        "onComplete": "99"
+      }
+    },
+    {
+      "id": "99",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 152,
+      "title": "Variable set",
+      "args": {
+        "value": "undoRecord[1]",
+        "variable": "undoMoveId"
+      },
+      "next": {
+        "onComplete": "100"
+      }
+    },
+    {
+      "id": "100",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 36,
+      "y": 158,
+      "title": "File exists?",
+      "args": {
+        "path": "undoFrom",
+        "varSize": "undoActualSize"
+      },
+      "next": {
+        "onPositive": "101",
+        "onNegative": "112"
+      }
+    },
+    {
+      "id": "101",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 36,
+      "y": 164,
+      "title": "Expression true?",
+      "args": {
+        "expression": "undoActualSize = undoExpectedSize"
+      },
+      "next": {
+        "onPositive": "102",
+        "onNegative": "112"
+      }
+    },
+    {
+      "id": "102",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 36,
+      "y": 170,
+      "title": "File exists?",
+      "args": {
+        "path": "undoTo"
+      },
+      "next": {
+        "onPositive": "112",
+        "onNegative": "103"
+      }
+    },
+    {
+      "id": "112",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 52,
+      "y": 172,
+      "title": "Variable set",
+      "args": {
+        "value": "undoSkippedCount + 1",
+        "variable": "undoSkippedCount"
+      },
+      "next": {
+        "onComplete": "89"
+      }
+    },
+    {
+      "id": "103",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 176,
+      "title": "Variable set",
+      "args": {
+        "value": "replaceAll(undoTo, \"/[^/]+$\", \"\")",
+        "variable": "undoParentFolder"
+      },
+      "next": {
+        "onComplete": "104"
+      }
+    },
+    {
+      "id": "104",
+      "type": "FailureCatch",
+      "typeId": 1263,
+      "x": 36,
+      "y": 182,
+      "title": "Failure catch",
+      "args": {
+        "retryLimit": "0",
+        "varFailureStatementId": "undoFailureBlockId",
+        "varFailureType": "undoFailureType",
+        "varFailureMessage": "undoFailureMessage"
+      },
+      "next": {
+        "onComplete": "105",
+        "onFailure": "111"
+      }
+    },
+    {
+      "id": "105",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 36,
+      "y": 188,
+      "title": "File make directory",
+      "args": {
+        "path": "undoParentFolder"
+      },
+      "next": {
+        "onComplete": "106"
+      }
+    },
+    {
+      "id": "106",
+      "type": "FileMove",
+      "typeId": 1067,
+      "x": 36,
+      "y": 194,
+      "title": "File move",
+      "args": {
+        "sourcePath": "undoFrom",
+        "targetPath": "undoTo",
+        "recursive": "0"
+      },
+      "next": {
+        "onComplete": "107"
+      }
+    },
+    {
+      "id": "107",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 36,
+      "y": 200,
+      "title": "File exists?",
+      "args": {
+        "path": "undoTo"
+      },
+      "next": {
+        "onPositive": "108",
+        "onNegative": "111"
+      }
+    },
+    {
+      "id": "108",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 36,
+      "y": 206,
+      "title": "File write",
+      "args": {
+        "targetFile": "historyFile",
+        "charset": "\"UTF-8\"",
+        "append": "1",
+        "content": "jsonEncode([\"UNDONE\", undoMoveId, undoFrom, undoTo]) ++ \"\\n\""
+      },
+      "next": {
+        "onComplete": "109"
+      }
+    },
+    {
+      "id": "109",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 36,
+      "y": 212,
+      "title": "Array add",
+      "args": {
+        "varArray": "undoDoneIds",
+        "value": "undoMoveId"
+      },
+      "next": {
+        "onComplete": "110"
+      }
+    },
+    {
+      "id": "110",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 36,
+      "y": 218,
+      "title": "Variable set",
+      "args": {
+        "value": "undoRestoredCount + 1",
+        "variable": "undoRestoredCount"
+      },
+      "next": {
+        "onComplete": "89"
+      }
+    },
+    {
+      "id": "111",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 52,
+      "y": 205,
+      "title": "Variable set",
+      "args": {
+        "value": "undoFailedCount + 1",
+        "variable": "undoFailedCount"
+      },
+      "next": {
+        "onComplete": "89"
+      }
+    },
+    {
+      "id": "75",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 65,
+      "y": 37,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"No Sorting History\"",
+        "message": "\"No history journals found at:\\n\" ++ historyFolder ++ \"\\n\\nChoose another mode, or select Legacy for older sessions saved before mode folders existed.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "131",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 49,
+      "y": 55,
+      "title": "Array add",
+      "args": {
+        "varArray": "undoHistoryLabels",
+        "value": "(undoHistoryMode[0] = 3 ? (contains(split(undoHistoryEntry, \"/\")[-1], \"_dup_\") ? \"06 (Legacy)\" : \"Legacy (01/02 unknown)\") : [\"01\", \"02\", \"06\", \"Legacy\"][undoHistoryMode[0]]) ++ \"  |  \" ++ ((substr(split(undoHistoryEntry, \"/\")[-1], 0, 8) = \"session_\" && substr(split(undoHistoryEntry, \"/\")[-1], 18, 1) = \"_\" && substr(split(undoHistoryEntry, \"/\")[-1], 27, 1) = \"_\") && #(split(undoHistoryEntry, \"/\")[-1]) > 43 ? (substr(split(undoHistoryEntry, \"/\")[-1], 8, 10) ++ \" \" ++ replaceAll(substr(split(undoHistoryEntry, \"/\")[-1], 19, 8), \"-\", \":\")) ++ \"  |  \" ++ substr(split(undoHistoryEntry, \"/\")[-1], 28, #(split(undoHistoryEntry, \"/\")[-1]) - 43) : (substr(split(undoHistoryEntry, \"/\")[-1], 0, 8) = \"session_\" && substr(split(undoHistoryEntry, \"/\")[-1], 18, 1) = \"_\" && substr(split(undoHistoryEntry, \"/\")[-1], 27, 1) = \"_\") ? (substr(split(undoHistoryEntry, \"/\")[-1], 8, 10) ++ \" \" ++ replaceAll(substr(split(undoHistoryEntry, \"/\")[-1], 19, 8), \"-\", \":\")) ++ \"  |  previous format\" : \"Legacy  |  \" ++ substr(split(undoHistoryEntry, \"/\")[-1], 0, 8))"
+      },
+      "next": {
+        "onComplete": "130"
+      }
+    },
+    {
+      "id": "122",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 24,
+      "y": 24,
+      "title": "Expression true?",
+      "args": {
+        "expression": "mainMenuSelection[0] = 4"
+      },
+      "next": {
+        "onPositive": "123",
+        "onNegative": "262"
+      }
+    },
+    {
+      "id": "123",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 34,
+      "y": 18,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"TOOLS & SAFETY  |  Information\"",
+        "choiceTitles": "[\"Safety checklist\", \"Supported categories\", \"Back to home\"]",
+        "choiceDescriptions": "[\"Before sorting or restoring files\", \"Offline file-type classification\", \"Return without changes\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "organizerToolsChoice"
+      },
+      "next": {
+        "onPositive": "124",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "124",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 39,
+      "y": 24,
+      "title": "Expression true?",
+      "args": {
+        "expression": "organizerToolsChoice[0] = 0"
+      },
+      "next": {
+        "onPositive": "125",
+        "onNegative": "126"
+      }
+    },
+    {
+      "id": "125",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 39,
+      "y": 30,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Safety checklist\"",
+        "message": "\"1. Start with disposable files.\\n2. Review planned count and source folder.\\n3. Do not select system or app-data folders.\\n4. Keep sorting journals.\\n5. Undo checks file size, not content hash.\\n6. Duplicates means name collision, not confirmed identical bytes.\\n7. Avoid repeated sorting of the same source during execution.\""
+      },
+      "next": {
+        "onComplete": "123"
+      }
+    },
+    {
+      "id": "126",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 54,
+      "y": 30,
+      "title": "Expression true?",
+      "args": {
+        "expression": "organizerToolsChoice[0] = 1"
+      },
+      "next": {
+        "onPositive": "127",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "127",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 54,
+      "y": 36,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Available features\"",
+        "message": "\"Categories include media, documents, archives, code, eBooks, fonts, subtitles, databases, configurations, design files, backups and more.\\n\\nIncludes folder exclusions, recursive option, pre-move preview, name-collision bin, journals, History and Undo.\\n\\nNo scheduled monitoring, content-hash duplicate verification or trash cleanup in this build.\""
+      },
+      "next": {
+        "onComplete": "123"
+      }
+    },
+    {
+      "id": "262",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 260,
+      "y": 81,
+      "title": "Expression true?",
+      "args": {
+        "expression": "mainMenuSelection[0] = 5"
+      },
+      "next": {
+        "onPositive": "364",
+        "onNegative": "474"
+      }
+    },
+    {
+      "id": "364",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 820,
+      "y": 70,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Previous saved exclusions?\"",
+        "message": "\"Load existing JSON presets from SmartOrganizer/Settings/06 automatically.\\n\\nYou can also browse for a JSON saved elsewhere, or configure a new scan.\"",
+        "positive": "\"Try saved preset\"",
+        "negative": "\"Configure manually\""
+      },
+      "next": {
+        "onPositive": "365",
+        "onNegative": "366"
+      }
+    },
+    {
+      "id": "365",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 840,
+      "y": 76,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupPresetIntent"
+      },
+      "next": {
+        "onComplete": "446"
+      }
+    },
+    {
+      "id": "446",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 1060,
+      "y": 10,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Load saved duplicate preset\"",
+        "choiceTitles": "[\"Saved presets in Settings/06\", \"Browse elsewhere for a JSON file\", \"Configure manually\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "dupDirectRoute"
+      },
+      "next": {
+        "onPositive": "447",
+        "onNegative": "263"
+      }
+    },
+    {
+      "id": "447",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1080,
+      "y": 26,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupDirectRoute[0] = 0"
+      },
+      "next": {
+        "onPositive": "449",
+        "onNegative": "448"
+      }
+    },
+    {
+      "id": "449",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1100,
+      "y": 42,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/Settings/06\")",
+        "variable": "dupSettingsFolder"
+      },
+      "next": {
+        "onComplete": "450"
+      }
+    },
+    {
+      "id": "450",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 1110,
+      "y": 50,
+      "title": "File make directory",
+      "args": {
+        "path": "dupSettingsFolder"
+      },
+      "next": {
+        "onComplete": "451"
+      }
+    },
+    {
+      "id": "451",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 1120,
+      "y": 58,
+      "title": "File list",
+      "args": {
+        "path": "dupSettingsFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "dupDirectCandidates"
+      },
+      "next": {
+        "onComplete": "452"
+      }
+    },
+    {
+      "id": "452",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1130,
+      "y": 66,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupDirectPaths"
+      },
+      "next": {
+        "onComplete": "453"
+      }
+    },
+    {
+      "id": "453",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1140,
+      "y": 74,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupDirectLabels"
+      },
+      "next": {
+        "onComplete": "454"
+      }
+    },
+    {
+      "id": "454",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 1150,
+      "y": 82,
+      "title": "For each",
+      "args": {
+        "container": "dupDirectCandidates",
+        "varEntryValue": "dupDirectCandidate"
+      },
+      "next": {
+        "onComplete": "458",
+        "onEachElement": "455"
+      }
+    },
+    {
+      "id": "458",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1190,
+      "y": 114,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#dupDirectPaths > 0"
+      },
+      "next": {
+        "onPositive": "459",
+        "onNegative": "462"
+      }
+    },
+    {
+      "id": "459",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 1200,
+      "y": 122,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Settings presets\"",
+        "choiceTitles": "dupDirectLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "dupDirectChosen"
+      },
+      "next": {
+        "onPositive": "460",
+        "onNegative": "446"
+      }
+    },
+    {
+      "id": "460",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1210,
+      "y": 130,
+      "title": "Variable set",
+      "args": {
+        "value": "dupDirectPaths[dupDirectChosen[0]]",
+        "variable": "dupSelectedProfilePath"
+      },
+      "next": {
+        "onComplete": "396"
+      }
+    },
+    {
+      "id": "396",
+      "type": "FailureCatch",
+      "typeId": 1263,
+      "x": 1060,
+      "y": 206,
+      "title": "Failure catch",
+      "args": {
+        "retryLimit": "0",
+        "varFailureStatementId": "dupPresetReadFailureBlock",
+        "varFailureType": "dupPresetReadFailureType",
+        "varFailureMessage": "dupPresetReadFailureMessage"
+      },
+      "next": {
+        "onComplete": "397",
+        "onFailure": "408"
+      }
+    },
+    {
+      "id": "397",
+      "type": "FileRead",
+      "typeId": 1069,
+      "x": 1075,
+      "y": 213,
+      "title": "File read text",
+      "args": {
+        "sourceFile": "dupSelectedProfilePath",
+        "charset": "\"UTF-8\"",
+        "varContent": "dupSavedText"
+      },
+      "next": {
+        "onComplete": "398"
+      }
+    },
+    {
+      "id": "398",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1090,
+      "y": 221,
+      "title": "Variable set",
+      "args": {
+        "value": "jsonDecode(dupSavedText)",
+        "variable": "dupPresetData"
+      },
+      "next": {
+        "onComplete": "463"
+      }
+    },
+    {
+      "id": "463",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1240,
+      "y": 154,
+      "title": "Expression true?",
+      "args": {
+        "expression": "type(dupPresetData) = \"array\" && #dupPresetData = 3 && dupPresetData[0] = 3 && type(dupPresetData[1]) = \"string\" && #dupPresetData[1] > 0 && type(dupPresetData[2]) = \"array\""
+      },
+      "next": {
+        "onPositive": "465",
+        "onNegative": "464"
+      }
+    },
+    {
+      "id": "465",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1260,
+      "y": 170,
+      "title": "Variable set",
+      "args": {
+        "value": "dupPresetData[1]",
+        "variable": "dupRoot"
+      },
+      "next": {
+        "onComplete": "466"
+      }
+    },
+    {
+      "id": "466",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1270,
+      "y": 178,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupRoot = storage(\"primary\") || dupRoot = storage(\"primary\", \"SmartOrganizer\") || substr(dupRoot, 0, #storage(\"primary\", \"SmartOrganizer\") + 1) = storage(\"primary\", \"SmartOrganizer\") ++ \"/\" || dupRoot = storage(\"primary\", \"Android\") || substr(dupRoot, 0, #storage(\"primary\", \"Android\") + 1) = storage(\"primary\", \"Android\") ++ \"/\""
+      },
+      "next": {
+        "onPositive": "467",
+        "onNegative": "468"
+      }
+    },
+    {
+      "id": "467",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1280,
+      "y": 186,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Unsafe scan folder\"",
+        "message": "\"This 06 preset refers to a protected folder. Choose a different preset or configure manually.\""
+      },
+      "next": {
+        "onComplete": "446"
+      }
+    },
+    {
+      "id": "468",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 1290,
+      "y": 194,
+      "title": "File exists?",
+      "args": {
+        "path": "dupRoot",
+        "varType": "dupPresetRootType"
+      },
+      "next": {
+        "onPositive": "469",
+        "onNegative": "470"
+      }
+    },
+    {
+      "id": "469",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1300,
+      "y": 202,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupPresetRootType = 2"
+      },
+      "next": {
+        "onPositive": "399",
+        "onNegative": "470"
+      }
+    },
+    {
+      "id": "399",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1105,
+      "y": 228,
+      "title": "Expression true?",
+      "args": {
+        "expression": "type(dupPresetData) = \"array\" && #dupPresetData = 3 && dupPresetData[0] = 3 && dupPresetData[1] = dupRoot && type(dupPresetData[2]) = \"array\""
+      },
+      "next": {
+        "onPositive": "400",
+        "onNegative": "407"
+      }
+    },
+    {
+      "id": "400",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1120,
+      "y": 236,
+      "title": "Variable set",
+      "args": {
+        "value": "dupPresetData[2]",
+        "variable": "dupExclusions"
+      },
+      "next": {
+        "onComplete": "401"
+      }
+    },
+    {
+      "id": "401",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1135,
+      "y": 243,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupUnsafeProfile"
+      },
+      "next": {
+        "onComplete": "402"
+      }
+    },
+    {
+      "id": "402",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 1150,
+      "y": 251,
+      "title": "For each",
+      "args": {
+        "container": "dupExclusions",
+        "varEntryValue": "dupExclusionPath"
+      },
+      "next": {
+        "onComplete": "405",
+        "onEachElement": "403"
+      }
+    },
+    {
+      "id": "405",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1195,
+      "y": 272,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupUnsafeProfile = 0"
+      },
+      "next": {
+        "onPositive": "406",
+        "onNegative": "407"
+      }
+    },
+    {
+      "id": "406",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 1210,
+      "y": 280,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Review saved exclusions\"",
+        "message": "\"Folder: \" ++ dupRoot ++ \"\\n\\nExcluded paths (\" ++ #dupExclusions ++ \"):\\n\" ++ (#dupExclusions = 0 ? \"(none)\" : join(dupExclusions, \"\\n\")) ++ \"\\n\\nUse these exclusions for duplicate scanning?\"",
+        "positive": "\"Use these\"",
+        "negative": "\"Choose manually\""
+      },
+      "next": {
+        "onPositive": "266",
+        "onNegative": "471"
+      }
+    },
+    {
+      "id": "266",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 305,
+      "y": 91,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Content duplicate scanner\"",
+        "message": "(\"Folder: \" ++ dupRoot ++ \"\\n\\nScan all nested subfolders and compare SAME-SIZE files by their SHA-256 content hash. Keep one original. Move only additional identical copies to Duplicates/<relative original path>, and only after reviewing the results. Existing Duplicates content is not scanned.\\n\\nA full scan can use battery and read storage. Begin?\") ++ \"\\n\\nExcluded folders: \" ++ #dupExclusions ++ (#dupExclusions = 0 ? \"\" : \"\\n\" ++ join(dupExclusions, \"\\n\"))",
+        "positive": "\"SCAN FILES\"",
+        "negative": "\"CANCEL\""
+      },
+      "next": {
+        "onPositive": "267",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "267",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 308,
+      "y": 97,
+      "title": "Variable set",
+      "args": {
+        "value": "dupRoot ++ \"/Duplicates\"",
+        "variable": "dupBinRoot"
+      },
+      "next": {
+        "onComplete": "268"
+      }
+    },
+    {
+      "id": "268",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 312,
+      "y": 97,
+      "title": "File list",
+      "args": {
+        "path": "dupRoot",
+        "types": "2",
+        "recursive": "0",
+        "varFiles": "dupRootDirEntries"
+      },
+      "next": {
+        "onComplete": "269"
+      }
+    },
+    {
+      "id": "269",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 317,
+      "y": 97,
+      "title": "For each",
+      "args": {
+        "container": "dupRootDirEntries",
+        "varEntryValue": "dupRootDirEntry"
+      },
+      "next": {
+        "onComplete": "272",
+        "onEachElement": "270"
+      }
+    },
+    {
+      "id": "272",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 98,
+      "title": "Variable set",
+      "args": {
+        "value": "{}",
+        "variable": "dupSizeCounts"
+      },
+      "next": {
+        "onComplete": "273"
+      }
+    },
+    {
+      "id": "273",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 103,
+      "title": "Variable set",
+      "args": {
+        "value": "{}",
+        "variable": "dupHashes"
+      },
+      "next": {
+        "onComplete": "274"
+      }
+    },
+    {
+      "id": "274",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 108,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupCandidates"
+      },
+      "next": {
+        "onComplete": "275"
+      }
+    },
+    {
+      "id": "275",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 113,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupDestinations"
+      },
+      "next": {
+        "onComplete": "276"
+      }
+    },
+    {
+      "id": "276",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 118,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupCandidateSizes"
+      },
+      "next": {
+        "onComplete": "277"
+      }
+    },
+    {
+      "id": "277",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 123,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupCandidateTimes"
+      },
+      "next": {
+        "onComplete": "278"
+      }
+    },
+    {
+      "id": "278",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 128,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupCandidateHashes"
+      },
+      "next": {
+        "onComplete": "279"
+      }
+    },
+    {
+      "id": "279",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 133,
+      "title": "Variable set",
+      "args": {
+        "value": "\"\"",
+        "variable": "dupPreviewText"
+      },
+      "next": {
+        "onComplete": "280"
+      }
+    },
+    {
+      "id": "280",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 138,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupHashFailures"
+      },
+      "next": {
+        "onComplete": "475"
+      }
+    },
+    {
+      "id": "475",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 702,
+      "y": 302,
+      "title": "Variable set",
+      "args": {
+        "value": "\"\"",
+        "variable": "dupHashDiagnostics"
+      },
+      "next": {
+        "onComplete": "281"
+      }
+    },
+    {
+      "id": "281",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 143,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupTargetConflicts"
+      },
+      "next": {
+        "onComplete": "282"
+      }
+    },
+    {
+      "id": "282",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 148,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupCandidatesBytes"
+      },
+      "next": {
+        "onComplete": "283"
+      }
+    },
+    {
+      "id": "283",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 153,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupFileIndex"
+      },
+      "next": {
+        "onComplete": "284"
+      }
+    },
+    {
+      "id": "284",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 158,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupMovedCount"
+      },
+      "next": {
+        "onComplete": "285"
+      }
+    },
+    {
+      "id": "285",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 315,
+      "y": 163,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupSkippedMoved"
+      },
+      "next": {
+        "onComplete": "286"
+      }
+    },
+    {
+      "id": "286",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 345,
+      "y": 161,
+      "title": "File list",
+      "args": {
+        "path": "dupRoot",
+        "types": "1",
+        "recursive": "1",
+        "varFiles": "dupFiles"
+      },
+      "next": {
+        "onComplete": "287"
+      }
+    },
+    {
+      "id": "287",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 359,
+      "y": 161,
+      "title": "Variable set",
+      "args": {
+        "value": "sort(dupFiles)",
+        "variable": "dupFiles"
+      },
+      "next": {
+        "onComplete": "288"
+      }
+    },
+    {
+      "id": "288",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 372,
+      "y": 161,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#dupFiles > 5000"
+      },
+      "next": {
+        "onPositive": "289",
+        "onNegative": "290"
+      }
+    },
+    {
+      "id": "289",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 390,
+      "y": 161,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Duplicate scan safety limit\"",
+        "message": "\"Scanned list has \" ++ #dupFiles ++ \" files. Limit is 5000. Choose a smaller folder. Nothing has moved.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "290",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 400,
+      "y": 171,
+      "title": "For each",
+      "args": {
+        "container": "dupFiles",
+        "varEntryValue": "dupCurrent"
+      },
+      "next": {
+        "onComplete": "295",
+        "onEachElement": "409"
+      }
+    },
+    {
+      "id": "295",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 460,
+      "y": 171,
+      "title": "For each",
+      "args": {
+        "container": "dupFiles",
+        "varEntryValue": "dupCurrent"
+      },
+      "next": {
+        "onComplete": "316",
+        "onEachElement": "414"
+      }
+    },
+    {
+      "id": "316",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 655,
+      "y": 166,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Verified duplicates — review\"",
+        "message": "(\"SOURCE: \" ++ dupRoot ++ \"\\nFiles listed: \" ++ #dupFiles ++ \"\\nCONFIRMED EXTRA COPIES: \" ++ #dupCandidates ++ \"\\nBytes in extra copies: \" ++ sizeFormat(dupCandidatesBytes) ++ \"\\nUnreadable/hash failures: \" ++ dupHashFailures ++ \"\\nExisting target conflicts skipped: \" ++ dupTargetConflicts ++ \"\\n\\nEXAMPLES (up to 6):\" ++ dupPreviewText ++ \"\\n\\nKeep one original per SHA-256 hash. Move verified extra copies into: \" ++ dupBinRoot ++ \"/\\n\\nRelative subfolders are preserved. Move them now?\") ++ (dupHashFailures > 0 ? \"\\n\\nFIRST HASH ERRORS:\" ++ dupHashDiagnostics : \"\\nAll candidate hashes succeeded.\")",
+        "positive": "\"MOVE DUPLICATES\"",
+        "negative": "\"CANCEL\""
+      },
+      "next": {
+        "onPositive": "318",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "318",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 672,
+      "y": 166,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#dupCandidates > 0"
+      },
+      "next": {
+        "onPositive": "319",
+        "onNegative": "317"
+      }
+    },
+    {
+      "id": "319",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 690,
+      "y": 167,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/History\") ++ \"/06\"",
+        "variable": "dupHistoryFolder"
+      },
+      "next": {
+        "onComplete": "320"
+      }
+    },
+    {
+      "id": "320",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 702,
+      "y": 167,
+      "title": "File make directory",
+      "args": {
+        "path": "dupHistoryFolder"
+      },
+      "next": {
+        "onComplete": "321"
+      }
+    },
+    {
+      "id": "321",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 715,
+      "y": 167,
+      "title": "Variable set",
+      "args": {
+        "value": "\"session_\" ++ dateFormat(Now, \"yyyy-MM-dd_HH-mm-ss\") ++ \"_dup_\" ++ replaceAll(split(dupRoot, \"/\")[-1], \"[^A-Za-z0-9_-]\", \"_\") ++ \"_\" ++ substr(uuid4(), 0, 8)",
+        "variable": "dupSessionId"
+      },
+      "next": {
+        "onComplete": "322"
+      }
+    },
+    {
+      "id": "322",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 729,
+      "y": 167,
+      "title": "Variable set",
+      "args": {
+        "value": "dupHistoryFolder ++ \"/\" ++ dupSessionId ++ \".jsonl\"",
+        "variable": "dupJournalPath"
+      },
+      "next": {
+        "onComplete": "323"
+      }
+    },
+    {
+      "id": "323",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 740,
+      "y": 167,
+      "title": "For each",
+      "args": {
+        "container": "dupCandidates",
+        "varEntryValue": "dupMoveSource"
+      },
+      "next": {
+        "onComplete": "337",
+        "onEachElement": "324"
+      }
+    },
+    {
+      "id": "337",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 871,
+      "y": 169,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Duplicates collected\"",
+        "message": "\"Finished. Verified extra copies moved: \" ++ dupMovedCount ++ \"\\nSkipped at move time: \" ++ dupSkippedMoved ++ \"\\nFolder: \" ++ dupBinRoot ++ \"\\nUndo/history journal: \" ++ dupJournalPath ++ \"\\n\\nUse 03 | Undo previous sorting to restore moved files.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "324",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 754,
+      "y": 168,
+      "title": "Variable set",
+      "args": {
+        "value": "dupDestinations[dupFileIndex]",
+        "variable": "dupMoveTarget"
+      },
+      "next": {
+        "onComplete": "325"
+      }
+    },
+    {
+      "id": "325",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 767,
+      "y": 168,
+      "title": "File exists?",
+      "args": {
+        "path": "dupMoveSource",
+        "varType": "dupActualType",
+        "varSize": "dupActualSize",
+        "varLastModified": "dupActualMtime"
+      },
+      "next": {
+        "onPositive": "328",
+        "onNegative": "326"
+      }
+    },
+    {
+      "id": "328",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 780,
+      "y": 169,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupActualType = 1 && dupActualSize = dupCandidateSizes[dupFileIndex] && dupActualMtime = dupCandidateTimes[dupFileIndex]"
+      },
+      "next": {
+        "onPositive": "329",
+        "onNegative": "326"
+      }
+    },
+    {
+      "id": "329",
+      "type": "ShellCommand",
+      "typeId": 1159,
+      "x": 787,
+      "y": 169,
+      "title": "Shell command",
+      "args": {
+        "command": "\"/system/bin/sha256sum \" ++ cliEncode(dupMoveSource)",
+        "varStdout": "dupMoveHashOut",
+        "varStderr": "dupMoveHashErr",
+        "varExitCode": "dupMoveHashExit"
+      },
+      "next": {
+        "onComplete": "330"
+      }
+    },
+    {
+      "id": "330",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 789,
+      "y": 174,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupMoveHashExit = 0 && lowerCase(substr(dupMoveHashOut, 0, 64)) = dupCandidateHashes[dupFileIndex]"
+      },
+      "next": {
+        "onPositive": "331",
+        "onNegative": "326"
+      }
+    },
+    {
+      "id": "331",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 792,
+      "y": 169,
+      "title": "File exists?",
+      "args": {
+        "path": "dupMoveTarget"
+      },
+      "next": {
+        "onPositive": "326",
+        "onNegative": "332"
+      }
+    },
+    {
+      "id": "326",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 782,
+      "y": 183,
+      "title": "Variable set",
+      "args": {
+        "value": "dupSkippedMoved + 1",
+        "variable": "dupSkippedMoved"
+      },
+      "next": {
+        "onComplete": "327"
+      }
+    },
+    {
+      "id": "327",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 794,
+      "y": 187,
+      "title": "Variable set",
+      "args": {
+        "value": "dupFileIndex + 1",
+        "variable": "dupFileIndex"
+      },
+      "next": {
+        "onComplete": "323"
+      }
+    },
+    {
+      "id": "332",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 804,
+      "y": 169,
+      "title": "File make directory",
+      "args": {
+        "path": "replaceAll(dupMoveTarget, \"/[^/]+$\", \"\")"
+      },
+      "next": {
+        "onComplete": "333"
+      }
+    },
+    {
+      "id": "333",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 819,
+      "y": 169,
+      "title": "File write",
+      "args": {
+        "targetFile": "dupJournalPath",
+        "append": "1",
+        "content": "jsonEncode([\"PENDING\", dupFileIndex, dupMoveSource, dupMoveTarget, dupActualSize, dupActualMtime]) ++ \"\\n\""
+      },
+      "next": {
+        "onComplete": "334"
+      }
+    },
+    {
+      "id": "334",
+      "type": "FileMove",
+      "typeId": 1067,
+      "x": 830,
+      "y": 169,
+      "title": "File move",
+      "args": {
+        "sourcePath": "dupMoveSource",
+        "targetPath": "dupMoveTarget",
+        "recursive": "0"
+      },
+      "next": {
+        "onComplete": "335"
+      }
+    },
+    {
+      "id": "335",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 842,
+      "y": 169,
+      "title": "File write",
+      "args": {
+        "targetFile": "dupJournalPath",
+        "append": "1",
+        "content": "jsonEncode([\"COMPLETED\", dupFileIndex, dupMoveSource, dupMoveTarget, dupActualSize]) ++ \"\\n\""
+      },
+      "next": {
+        "onComplete": "336"
+      }
+    },
+    {
+      "id": "336",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 855,
+      "y": 169,
+      "title": "Variable set",
+      "args": {
+        "value": "dupMovedCount + 1",
+        "variable": "dupMovedCount"
+      },
+      "next": {
+        "onComplete": "327"
+      }
+    },
+    {
+      "id": "317",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 670,
+      "y": 176,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Duplicate scan complete\"",
+        "message": "(\"No moves performed. Confirmed extra copies: \" ++ #dupCandidates ++ \". Existing target conflicts: \" ++ dupTargetConflicts ++ \". Hash failures: \" ++ dupHashFailures) ++ (dupHashFailures > 0 ? \"\\n\\nFIRST HASH ERRORS:\" ++ dupHashDiagnostics : \"\\nAll candidate hashes succeeded.\")"
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "414",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1170,
+      "y": 370,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupExcludedHere"
+      },
+      "next": {
+        "onComplete": "415"
+      }
+    },
+    {
+      "id": "415",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 1185,
+      "y": 377,
+      "title": "For each",
+      "args": {
+        "container": "dupExclusions",
+        "varEntryValue": "dupExcludeFolder"
+      },
+      "next": {
+        "onComplete": "418",
+        "onEachElement": "416"
+      }
+    },
+    {
+      "id": "418",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1230,
+      "y": 398,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupExcludedHere = 1"
+      },
+      "next": {
+        "onPositive": "295",
+        "onNegative": "296"
+      }
+    },
+    {
+      "id": "296",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 470,
+      "y": 171,
+      "title": "Expression true?",
+      "args": {
+        "expression": "substr(dupCurrent, 0, #dupBinRoot + 1) = dupBinRoot ++ \"/\" || dupCurrent = dupBinRoot || contains(lowerCase(dupCurrent), \"/duplicates/\") || contains(lowerCase(dupCurrent), \"/ytdlnis/\") || substr(dupCurrent, 0, #storage(\"primary\", \"SmartOrganizer\") + 1) = storage(\"primary\", \"SmartOrganizer\") ++ \"/\""
+      },
+      "next": {
+        "onPositive": "295",
+        "onNegative": "297"
+      }
+    },
+    {
+      "id": "297",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 480,
+      "y": 171,
+      "title": "File exists?",
+      "args": {
+        "path": "dupCurrent",
+        "varType": "dupFileType",
+        "varSize": "dupBytes",
+        "varLastModified": "dupMtime"
+      },
+      "next": {
+        "onPositive": "298",
+        "onNegative": "295"
+      }
+    },
+    {
+      "id": "298",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 492,
+      "y": 171,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupFileType = 1 && contains(dupSizeCounts, \"\" ++ dupBytes, \"k\") && dupSizeCounts[\"\" ++ dupBytes] > 1"
+      },
+      "next": {
+        "onPositive": "299",
+        "onNegative": "295"
+      }
+    },
+    {
+      "id": "299",
+      "type": "ShellCommand",
+      "typeId": 1159,
+      "x": 506,
+      "y": 169,
+      "title": "Shell command",
+      "args": {
+        "command": "\"/system/bin/sha256sum \" ++ cliEncode(dupCurrent)",
+        "varStdout": "dupHashOut",
+        "varStderr": "dupHashErr",
+        "varExitCode": "dupHashExit"
+      },
+      "next": {
+        "onComplete": "300"
+      }
+    },
+    {
+      "id": "300",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 520,
+      "y": 169,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupHashExit = 0 && matches(substr(dupHashOut, 0, 64), \"^[0-9a-fA-F]{64}$\") != null"
+      },
+      "next": {
+        "onPositive": "302",
+        "onNegative": "476"
+      }
+    },
+    {
+      "id": "302",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 540,
+      "y": 169,
+      "title": "Variable set",
+      "args": {
+        "value": "lowerCase(substr(dupHashOut, 0, 64))",
+        "variable": "dupDigest"
+      },
+      "next": {
+        "onComplete": "303"
+      }
+    },
+    {
+      "id": "303",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 552,
+      "y": 169,
+      "title": "Expression true?",
+      "args": {
+        "expression": "contains(dupHashes, dupDigest, \"k\")"
+      },
+      "next": {
+        "onPositive": "305",
+        "onNegative": "304"
+      }
+    },
+    {
+      "id": "305",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 571,
+      "y": 168,
+      "title": "Variable set",
+      "args": {
+        "value": "dupBinRoot ++ \"/\" ++ substr(dupCurrent, #dupRoot + 1)",
+        "variable": "dupPlannedTarget"
+      },
+      "next": {
+        "onComplete": "306"
+      }
+    },
+    {
+      "id": "306",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 588,
+      "y": 168,
+      "title": "File exists?",
+      "args": {
+        "path": "dupPlannedTarget"
+      },
+      "next": {
+        "onPositive": "307",
+        "onNegative": "308"
+      }
+    },
+    {
+      "id": "307",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 601,
+      "y": 183,
+      "title": "Variable set",
+      "args": {
+        "value": "dupTargetConflicts + 1",
+        "variable": "dupTargetConflicts"
+      },
+      "next": {
+        "onComplete": "295"
+      }
+    },
+    {
+      "id": "308",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 605,
+      "y": 163,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupCandidates",
+        "value": "dupCurrent"
+      },
+      "next": {
+        "onComplete": "309"
+      }
+    },
+    {
+      "id": "309",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 616,
+      "y": 165,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupDestinations",
+        "value": "dupPlannedTarget"
+      },
+      "next": {
+        "onComplete": "310"
+      }
+    },
+    {
+      "id": "310",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 627,
+      "y": 167,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupCandidateSizes",
+        "value": "dupBytes"
+      },
+      "next": {
+        "onComplete": "311"
+      }
+    },
+    {
+      "id": "311",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 629,
+      "y": 169,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupCandidateTimes",
+        "value": "dupMtime"
+      },
+      "next": {
+        "onComplete": "312"
+      }
+    },
+    {
+      "id": "312",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 636,
+      "y": 168,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupCandidateHashes",
+        "value": "dupDigest"
+      },
+      "next": {
+        "onComplete": "313"
+      }
+    },
+    {
+      "id": "313",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 637,
+      "y": 169,
+      "title": "Variable set",
+      "args": {
+        "value": "dupCandidatesBytes + dupBytes",
+        "variable": "dupCandidatesBytes"
+      },
+      "next": {
+        "onComplete": "314"
+      }
+    },
+    {
+      "id": "314",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 648,
+      "y": 171,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#dupCandidates <= 6"
+      },
+      "next": {
+        "onPositive": "315",
+        "onNegative": "295"
+      }
+    },
+    {
+      "id": "315",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 649,
+      "y": 179,
+      "title": "Variable set",
+      "args": {
+        "value": "dupPreviewText ++ \"\\n\" ++ dupCurrent ++ \" -> \" ++ dupPlannedTarget",
+        "variable": "dupPreviewText"
+      },
+      "next": {
+        "onComplete": "295"
+      }
+    },
+    {
+      "id": "304",
+      "type": "DictionaryPut",
+      "typeId": 1055,
+      "x": 561,
+      "y": 181,
+      "title": "Dictionary put",
+      "args": {
+        "key": "dupDigest",
+        "varDictionary": "dupHashes",
+        "value": "dupCurrent"
+      },
+      "next": {
+        "onComplete": "295"
+      }
+    },
+    {
+      "id": "476",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 715,
+      "y": 309,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupHashFailures < 3"
+      },
+      "next": {
+        "onPositive": "477",
+        "onNegative": "301"
+      }
+    },
+    {
+      "id": "477",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 728,
+      "y": 316,
+      "title": "Variable set",
+      "args": {
+        "value": "dupHashDiagnostics ++ \"\\n\\nAttempt \" ++ (dupHashFailures + 1) ++ \"\\nFILE: \" ++ dupCurrent ++ \"\\nEXIT: \" ++ dupHashExit ++ \"\\nSTDERR: \" ++ substr(\"\" ++ dupHashErr, 0, 240) ++ \"\\nSTDOUT: \" ++ substr(\"\" ++ dupHashOut, 0, 120)",
+        "variable": "dupHashDiagnostics"
+      },
+      "next": {
+        "onComplete": "301"
+      }
+    },
+    {
+      "id": "301",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 531,
+      "y": 181,
+      "title": "Variable set",
+      "args": {
+        "value": "dupHashFailures + 1",
+        "variable": "dupHashFailures"
+      },
+      "next": {
+        "onComplete": "295"
+      }
+    },
+    {
+      "id": "416",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1200,
+      "y": 384,
+      "title": "Expression true?",
+      "args": {
+        "expression": "type(dupExcludeFolder) = \"string\" && (dupCurrent = dupExcludeFolder || substr(dupCurrent, 0, #dupExcludeFolder + 1) = dupExcludeFolder ++ \"/\")"
+      },
+      "next": {
+        "onPositive": "417",
+        "onNegative": "415"
+      }
+    },
+    {
+      "id": "417",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1215,
+      "y": 391,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "dupExcludedHere"
+      },
+      "next": {
+        "onComplete": "415"
+      }
+    },
+    {
+      "id": "409",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1170,
+      "y": 320,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupExcludedHere"
+      },
+      "next": {
+        "onComplete": "410"
+      }
+    },
+    {
+      "id": "410",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 1185,
+      "y": 327,
+      "title": "For each",
+      "args": {
+        "container": "dupExclusions",
+        "varEntryValue": "dupExcludeFolder"
+      },
+      "next": {
+        "onComplete": "413",
+        "onEachElement": "411"
+      }
+    },
+    {
+      "id": "413",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1230,
+      "y": 348,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupExcludedHere = 1"
+      },
+      "next": {
+        "onPositive": "290",
+        "onNegative": "291"
+      }
+    },
+    {
+      "id": "291",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 411,
+      "y": 172,
+      "title": "Expression true?",
+      "args": {
+        "expression": "substr(dupCurrent, 0, #dupBinRoot + 1) = dupBinRoot ++ \"/\" || dupCurrent = dupBinRoot || contains(lowerCase(dupCurrent), \"/duplicates/\") || contains(lowerCase(dupCurrent), \"/ytdlnis/\") || substr(dupCurrent, 0, #storage(\"primary\", \"SmartOrganizer\") + 1) = storage(\"primary\", \"SmartOrganizer\") ++ \"/\""
+      },
+      "next": {
+        "onPositive": "290",
+        "onNegative": "292"
+      }
+    },
+    {
+      "id": "292",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 421,
+      "y": 175,
+      "title": "File exists?",
+      "args": {
+        "path": "dupCurrent",
+        "varType": "dupFileType",
+        "varSize": "dupBytes"
+      },
+      "next": {
+        "onPositive": "293",
+        "onNegative": "290"
+      }
+    },
+    {
+      "id": "293",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 432,
+      "y": 177,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupFileType = 1"
+      },
+      "next": {
+        "onPositive": "294",
+        "onNegative": "290"
+      }
+    },
+    {
+      "id": "294",
+      "type": "DictionaryPut",
+      "typeId": 1055,
+      "x": 447,
+      "y": 180,
+      "title": "Dictionary put",
+      "args": {
+        "key": "\"\" ++ dupBytes",
+        "varDictionary": "dupSizeCounts",
+        "value": "(contains(dupSizeCounts, \"\" ++ dupBytes, \"k\") ? dupSizeCounts[\"\" ++ dupBytes] : 0) + 1"
+      },
+      "next": {
+        "onComplete": "290"
+      }
+    },
+    {
+      "id": "411",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1200,
+      "y": 334,
+      "title": "Expression true?",
+      "args": {
+        "expression": "type(dupExcludeFolder) = \"string\" && (dupCurrent = dupExcludeFolder || substr(dupCurrent, 0, #dupExcludeFolder + 1) = dupExcludeFolder ++ \"/\")"
+      },
+      "next": {
+        "onPositive": "412",
+        "onNegative": "410"
+      }
+    },
+    {
+      "id": "412",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1215,
+      "y": 341,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "dupExcludedHere"
+      },
+      "next": {
+        "onComplete": "410"
+      }
+    },
+    {
+      "id": "270",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 322,
+      "y": 97,
+      "title": "Expression true?",
+      "args": {
+        "expression": "lowerCase(split(dupRootDirEntry, \"/\")[-1]) = \"duplicates\""
+      },
+      "next": {
+        "onPositive": "271",
+        "onNegative": "269"
+      }
+    },
+    {
+      "id": "271",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 327,
+      "y": 97,
+      "title": "Variable set",
+      "args": {
+        "value": "dupRootDirEntry",
+        "variable": "dupBinRoot"
+      },
+      "next": {
+        "onComplete": "269"
+      }
+    },
+    {
+      "id": "471",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1325,
+      "y": 226,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupExclusions"
+      },
+      "next": {
+        "onComplete": "372"
+      }
+    },
+    {
+      "id": "372",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 925,
+      "y": 178,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Exclude folders?\"",
+        "message": "\"Do you want to exclude subfolders from duplicate detection? Select immediate subfolders; all their nested contents will also be excluded.\"",
+        "positive": "\"Select folders\"",
+        "negative": "\"No exclusions\""
+      },
+      "next": {
+        "onPositive": "373",
+        "onNegative": "378"
+      }
+    },
+    {
+      "id": "373",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 940,
+      "y": 187,
+      "title": "File list",
+      "args": {
+        "path": "dupRoot",
+        "types": "2",
+        "recursive": "0",
+        "varFiles": "dupImmediateFolders"
+      },
+      "next": {
+        "onComplete": "374"
+      }
+    },
+    {
+      "id": "374",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 955,
+      "y": 194,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#dupImmediateFolders > 0"
+      },
+      "next": {
+        "onPositive": "375",
+        "onNegative": "377"
+      }
+    },
+    {
+      "id": "375",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 960,
+      "y": 203,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Select excluded folders\"",
+        "choiceTitles": "dupImmediateFolders",
+        "multiselect": "1",
+        "sort": "0",
+        "varSelectedIndices": "dupExcludeSelection"
+      },
+      "next": {
+        "onPositive": "376",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "376",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 975,
+      "y": 211,
+      "title": "Variable set",
+      "args": {
+        "value": "sift(dupImmediateFolders, dupExcludeSelection)",
+        "variable": "dupExclusions"
+      },
+      "next": {
+        "onComplete": "378"
+      }
+    },
+    {
+      "id": "378",
+      "type": "DialogConfirm",
+      "typeId": 1053,
+      "x": 995,
+      "y": 230,
+      "title": "Dialog confirm?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Save exclusion preset?\"",
+        "message": "\"Folder: \" ++ dupRoot ++ \"\\nExcluded folders: \" ++ #dupExclusions ++ \"\\n\\nSave these settings in SmartOrganizer/Settings/06 for a future duplicate scan?\"",
+        "positive": "\"Save preset\"",
+        "negative": "\"Not now\""
+      },
+      "next": {
+        "onPositive": "379",
+        "onNegative": "266"
+      }
+    },
+    {
+      "id": "379",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1005,
+      "y": 237,
+      "title": "Variable set",
+      "args": {
+        "value": "replaceAll(dupRoot, \"/+$\", \"\") = storage(\"primary\") ? \"InternalStorage\" : substr(replaceAll(split(replaceAll(dupRoot, \"/+$\", \"\"), \"/\")[-1], \"[^A-Za-z0-9._-]\", \"_\"), 0, 48)",
+        "variable": "dupProfileSourceTag"
+      },
+      "next": {
+        "onComplete": "380"
+      }
+    },
+    {
+      "id": "380",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1020,
+      "y": 245,
+      "title": "Variable set",
+      "args": {
+        "value": "dupSettingsFolder ++ \"/dup_profile_\" ++ dateFormat(Now, \"yyyy-MM-dd_HH-mm-ss\") ++ \"__\" ++ dupProfileSourceTag ++ \"__\" ++ substr(uuid4(), 0, 8) ++ \".json\"",
+        "variable": "dupProfileOutput"
+      },
+      "next": {
+        "onComplete": "381"
+      }
+    },
+    {
+      "id": "381",
+      "type": "FailureCatch",
+      "typeId": 1263,
+      "x": 1035,
+      "y": 253,
+      "title": "Failure catch",
+      "args": {
+        "retryLimit": "0",
+        "varFailureStatementId": "dupPresetSaveFailureBlock",
+        "varFailureType": "dupPresetSaveFailureType",
+        "varFailureMessage": "dupPresetSaveFailureMessage"
+      },
+      "next": {
+        "onComplete": "382",
+        "onFailure": "384"
+      }
+    },
+    {
+      "id": "382",
+      "type": "FileWrite",
+      "typeId": 1070,
+      "x": 1050,
+      "y": 260,
+      "title": "File write",
+      "args": {
+        "targetFile": "dupProfileOutput",
+        "charset": "\"UTF-8\"",
+        "append": "0",
+        "content": "jsonEncode([3, dupRoot, dupExclusions])"
+      },
+      "next": {
+        "onComplete": "383"
+      }
+    },
+    {
+      "id": "383",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1065,
+      "y": 267,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Saved preset\"",
+        "message": "\"Saved at:\\n\" ++ dupProfileOutput"
+      },
+      "next": {
+        "onComplete": "266"
+      }
+    },
+    {
+      "id": "384",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1070,
+      "y": 275,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Could not save\"",
+        "message": "\"Could not save the preset; scanning is still available.\\n\" ++ dupPresetSaveFailureMessage"
+      },
+      "next": {
+        "onComplete": "266"
+      }
+    },
+    {
+      "id": "377",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 965,
+      "y": 221,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | No subfolders\"",
+        "message": "\"This folder has no immediate subfolders to exclude.\""
+      },
+      "next": {
+        "onComplete": "378"
+      }
+    },
+    {
+      "id": "407",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1200,
+      "y": 290,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Preset cannot be used\"",
+        "message": "\"The saved preset is invalid or contains exclusions outside the selected folder. No saved settings were applied.\""
+      },
+      "next": {
+        "onComplete": "446"
+      }
+    },
+    {
+      "id": "403",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1165,
+      "y": 259,
+      "title": "Expression true?",
+      "args": {
+        "expression": "type(dupExclusionPath) = \"string\" && substr(dupExclusionPath, 0, #dupRoot + 1) = dupRoot ++ \"/\""
+      },
+      "next": {
+        "onPositive": "402",
+        "onNegative": "404"
+      }
+    },
+    {
+      "id": "404",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1180,
+      "y": 265,
+      "title": "Variable set",
+      "args": {
+        "value": "1",
+        "variable": "dupUnsafeProfile"
+      },
+      "next": {
+        "onComplete": "402"
+      }
+    },
+    {
+      "id": "470",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1310,
+      "y": 210,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Saved scan folder unavailable\"",
+        "message": "\"The directory stored in this preset is missing. Choose a scan folder manually.\""
+      },
+      "next": {
+        "onComplete": "263"
+      }
+    },
+    {
+      "id": "263",
+      "type": "FilePick",
+      "typeId": 1068,
+      "x": 275,
+      "y": 81,
+      "title": "File pick?",
+      "args": {
+        "startActivity": "1",
+        "types": "2",
+        "writable": "1",
+        "varPickedPath": "dupRoot"
+      },
+      "next": {
+        "onPositive": "264",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "264",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 290,
+      "y": 81,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupRoot = storage(\"primary\") || dupRoot = storage(\"primary\", \"SmartOrganizer\") || substr(dupRoot, 0, #storage(\"primary\", \"SmartOrganizer\") + 1) = storage(\"primary\", \"SmartOrganizer\") ++ \"/\" || dupRoot = storage(\"primary\", \"Android\") || substr(dupRoot, 0, #storage(\"primary\", \"Android\") + 1) = storage(\"primary\", \"Android\") ++ \"/\""
+      },
+      "next": {
+        "onPositive": "265",
+        "onNegative": "367"
+      }
+    },
+    {
+      "id": "265",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 305,
+      "y": 81,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Select a smaller folder\"",
+        "message": "\"Choose Download, Documents, or another ordinary folder. This duplicate scanner does not process the whole internal-storage root or protected Android/SmartOrganizer directories. No changes were made.\""
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "367",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 855,
+      "y": 95,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/Settings/06\")",
+        "variable": "dupSettingsFolder"
+      },
+      "next": {
+        "onComplete": "368"
+      }
+    },
+    {
+      "id": "368",
+      "type": "FileMakeDirectory",
+      "typeId": 1066,
+      "x": 865,
+      "y": 102,
+      "title": "File make directory",
+      "args": {
+        "path": "dupSettingsFolder"
+      },
+      "next": {
+        "onComplete": "369"
+      }
+    },
+    {
+      "id": "369",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 875,
+      "y": 110,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupExclusions"
+      },
+      "next": {
+        "onComplete": "370"
+      }
+    },
+    {
+      "id": "370",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 885,
+      "y": 118,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupPresetIntent = 1"
+      },
+      "next": {
+        "onPositive": "385",
+        "onNegative": "372"
+      }
+    },
+    {
+      "id": "385",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 900,
+      "y": 125,
+      "title": "Variable set",
+      "args": {
+        "value": "replaceAll(dupRoot, \"/+$\", \"\") = storage(\"primary\") ? \"InternalStorage\" : substr(replaceAll(split(replaceAll(dupRoot, \"/+$\", \"\"), \"/\")[-1], \"[^A-Za-z0-9._-]\", \"_\"), 0, 48)",
+        "variable": "dupProfileSourceTag"
+      },
+      "next": {
+        "onComplete": "386"
+      }
+    },
+    {
+      "id": "386",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 915,
+      "y": 132,
+      "title": "File list",
+      "args": {
+        "path": "dupSettingsFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "dupProfileCandidates"
+      },
+      "next": {
+        "onComplete": "387"
+      }
+    },
+    {
+      "id": "387",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 930,
+      "y": 139,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupSavedPaths"
+      },
+      "next": {
+        "onComplete": "388"
+      }
+    },
+    {
+      "id": "388",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 945,
+      "y": 146,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "dupSavedLabels"
+      },
+      "next": {
+        "onComplete": "389"
+      }
+    },
+    {
+      "id": "389",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 960,
+      "y": 153,
+      "title": "For each",
+      "args": {
+        "container": "dupProfileCandidates",
+        "varEntryValue": "dupProfileCandidate"
+      },
+      "next": {
+        "onComplete": "393",
+        "onEachElement": "390"
+      }
+    },
+    {
+      "id": "393",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1015,
+      "y": 184,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#dupSavedPaths > 0"
+      },
+      "next": {
+        "onPositive": "394",
+        "onNegative": "371"
+      }
+    },
+    {
+      "id": "394",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 1030,
+      "y": 191,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Choose saved exclusions\"",
+        "choiceTitles": "dupSavedLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "dupSavedSelection"
+      },
+      "next": {
+        "onPositive": "395",
+        "onNegative": "372"
+      }
+    },
+    {
+      "id": "395",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1045,
+      "y": 198,
+      "title": "Variable set",
+      "args": {
+        "value": "dupSavedPaths[dupSavedSelection[0]]",
+        "variable": "dupSelectedProfilePath"
+      },
+      "next": {
+        "onComplete": "396"
+      }
+    },
+    {
+      "id": "371",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 905,
+      "y": 169,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | No presets in Settings/06\"",
+        "message": "\"No saved 06 preset matches this folder. Select exclusions manually, then save a new 06 preset.\""
+      },
+      "next": {
+        "onComplete": "372"
+      }
+    },
+    {
+      "id": "390",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 975,
+      "y": 161,
+      "title": "Expression true?",
+      "args": {
+        "expression": "matches(split(dupProfileCandidate, \"/\")[-1], \"^dup_profile_[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}__.*\\\\.json$\") != null && contains(split(dupProfileCandidate, \"/\")[-1], \"__\" ++ dupProfileSourceTag ++ \"__\")"
+      },
+      "next": {
+        "onPositive": "391",
+        "onNegative": "389"
+      }
+    },
+    {
+      "id": "391",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 990,
+      "y": 169,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupSavedPaths",
+        "value": "dupProfileCandidate"
+      },
+      "next": {
+        "onComplete": "392"
+      }
+    },
+    {
+      "id": "392",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 1005,
+      "y": 178,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupSavedLabels",
+        "value": "split(dupProfileCandidate, \"/\")[-1]"
+      },
+      "next": {
+        "onComplete": "389"
+      }
+    },
+    {
+      "id": "464",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1250,
+      "y": 162,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Invalid duplicate preset\"",
+        "message": "\"This file is not a compatible 06 preset. No files changed.\""
+      },
+      "next": {
+        "onComplete": "446"
+      }
+    },
+    {
+      "id": "408",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1170,
+      "y": 298,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"06 | Preset read failed\"",
+        "message": "\"Unable to read or decode the preset.\\n\" ++ dupPresetReadFailureMessage"
+      },
+      "next": {
+        "onComplete": "446"
+      }
+    },
+    {
+      "id": "462",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 1230,
+      "y": 146,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"No saved 06 presets\"",
+        "message": "\"No dup_profile_*.json files found inside SmartOrganizer/Settings/06. Browse another location or configure manually.\""
+      },
+      "next": {
+        "onComplete": "446"
+      }
+    },
+    {
+      "id": "455",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1160,
+      "y": 90,
+      "title": "Expression true?",
+      "args": {
+        "expression": "matches(split(dupDirectCandidate, \"/\")[-1], \"^dup_profile_.*\\\\.json$\") != null"
+      },
+      "next": {
+        "onPositive": "456",
+        "onNegative": "454"
+      }
+    },
+    {
+      "id": "456",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 1170,
+      "y": 98,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupDirectPaths",
+        "value": "dupDirectCandidate"
+      },
+      "next": {
+        "onComplete": "457"
+      }
+    },
+    {
+      "id": "457",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 1180,
+      "y": 106,
+      "title": "Array add",
+      "args": {
+        "varArray": "dupDirectLabels",
+        "value": "split(dupDirectCandidate, \"/\")[-1]"
+      },
+      "next": {
+        "onComplete": "454"
+      }
+    },
+    {
+      "id": "448",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 1090,
+      "y": 34,
+      "title": "Expression true?",
+      "args": {
+        "expression": "dupDirectRoute[0] = 1"
+      },
+      "next": {
+        "onPositive": "472",
+        "onNegative": "263"
+      }
+    },
+    {
+      "id": "472",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 1320,
+      "y": 218,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/Settings/06\")",
+        "variable": "dupSettingsFolder"
+      },
+      "next": {
+        "onComplete": "461"
+      }
+    },
+    {
+      "id": "461",
+      "type": "FilePick",
+      "typeId": 1068,
+      "x": 1220,
+      "y": 138,
+      "title": "File pick?",
+      "args": {
+        "startActivity": "1",
+        "types": "1",
+        "writable": "0",
+        "varPickedPath": "dupSelectedProfilePath"
+      },
+      "next": {
+        "onPositive": "396",
+        "onNegative": "446"
+      }
+    },
+    {
+      "id": "366",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 840,
+      "y": 84,
+      "title": "Variable set",
+      "args": {
+        "value": "0",
+        "variable": "dupPresetIntent"
+      },
+      "next": {
+        "onComplete": "263"
+      }
+    },
+    {
+      "id": "474",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 1490,
+      "y": 160,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"04 | View history — Select mode\"",
+        "choiceTitles": "[\"01 | Organize files\", \"02 | Move & organize\", \"06 | Find duplicates\", \"Legacy | Older unclassified sessions\"]",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "viewHistoryMode"
+      },
+      "next": {
+        "onPositive": "68",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "68",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 45,
+      "y": 22,
+      "title": "Variable set",
+      "args": {
+        "value": "storage(\"primary\", \"SmartOrganizer/History\") ++ (viewHistoryMode[0] = 0 ? \"/01\" : viewHistoryMode[0] = 1 ? \"/02\" : viewHistoryMode[0] = 2 ? \"/06\" : \"\")",
+        "variable": "historyFolder"
+      },
+      "next": {
+        "onComplete": "69"
+      }
+    },
+    {
+      "id": "69",
+      "type": "FileExists",
+      "typeId": 1174,
+      "x": 45,
+      "y": 28,
+      "title": "File exists?",
+      "args": {
+        "path": "historyFolder"
+      },
+      "next": {
+        "onPositive": "70",
+        "onNegative": "75"
+      }
+    },
+    {
+      "id": "70",
+      "type": "FileList",
+      "typeId": 1064,
+      "x": 45,
+      "y": 34,
+      "title": "File list",
+      "args": {
+        "path": "historyFolder",
+        "types": "1",
+        "recursive": "0",
+        "varFiles": "historyFiles"
+      },
+      "next": {
+        "onComplete": "132"
+      }
+    },
+    {
+      "id": "132",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 57,
+      "y": 39,
+      "title": "Variable set",
+      "args": {
+        "value": "sort(historyFiles, \"r\")",
+        "variable": "historyFiles"
+      },
+      "next": {
+        "onComplete": "133"
+      }
+    },
+    {
+      "id": "133",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 57,
+      "y": 45,
+      "title": "Variable set",
+      "args": {
+        "value": "[]",
+        "variable": "historyDisplayLabels"
+      },
+      "next": {
+        "onComplete": "134"
+      }
+    },
+    {
+      "id": "134",
+      "type": "ForEach",
+      "typeId": 1073,
+      "x": 57,
+      "y": 51,
+      "title": "For each",
+      "args": {
+        "container": "historyFiles",
+        "varEntryValue": "historyDisplayEntry"
+      },
+      "next": {
+        "onComplete": "71",
+        "onEachElement": "135"
+      }
+    },
+    {
+      "id": "71",
+      "type": "ExpressionDecision",
+      "typeId": 1058,
+      "x": 45,
+      "y": 40,
+      "title": "Expression true?",
+      "args": {
+        "expression": "#historyFiles > 0"
+      },
+      "next": {
+        "onPositive": "72",
+        "onNegative": "75"
+      }
+    },
+    {
+      "id": "72",
+      "type": "DialogChoice",
+      "typeId": 1052,
+      "x": 45,
+      "y": 46,
+      "title": "Dialog choice?",
+      "args": {
+        "startActivity": "1",
+        "title": "\"04 | History — \" ++ [\"01\", \"02\", \"06\", \"Legacy\"][viewHistoryMode[0]] ++ \" sessions\"",
+        "choiceTitles": "historyDisplayLabels",
+        "multiselect": "0",
+        "preselected": "[0]",
+        "sort": "0",
+        "varSelectedIndices": "historySelection"
+      },
+      "next": {
+        "onPositive": "73",
+        "onNegative": "2"
+      }
+    },
+    {
+      "id": "73",
+      "type": "VariableAssign",
+      "typeId": 1012,
+      "x": 45,
+      "y": 52,
+      "title": "Variable set",
+      "args": {
+        "value": "historyFiles[historySelection[0]]",
+        "variable": "selectedHistoryFile"
+      },
+      "next": {
+        "onComplete": "74"
+      }
+    },
+    {
+      "id": "74",
+      "type": "FileRead",
+      "typeId": 1069,
+      "x": 45,
+      "y": 58,
+      "title": "File read text",
+      "args": {
+        "sourceFile": "selectedHistoryFile",
+        "charset": "\"UTF-8\"",
+        "varContent": "historyText"
+      },
+      "next": {
+        "onComplete": "76"
+      }
+    },
+    {
+      "id": "76",
+      "type": "DialogMessage",
+      "typeId": 1335,
+      "x": 45,
+      "y": 64,
+      "title": "Dialog message",
+      "args": {
+        "startActivity": "1",
+        "title": "\"Sorting Session Journal\"",
+        "message": "\"Session: \" ++ selectedHistoryFile ++ \"\\n\\n\" ++ historyText"
+      },
+      "next": {
+        "onComplete": "2"
+      }
+    },
+    {
+      "id": "135",
+      "type": "ArrayAdd",
+      "typeId": 1009,
+      "x": 70,
+      "y": 51,
+      "title": "Array add",
+      "args": {
+        "varArray": "historyDisplayLabels",
+        "value": "(viewHistoryMode[0] = 3 ? (contains(split(historyDisplayEntry, \"/\")[-1], \"_dup_\") ? \"06 (Legacy)\" : \"Legacy (01/02 unknown)\") : [\"01\", \"02\", \"06\", \"Legacy\"][viewHistoryMode[0]]) ++ \"  |  \" ++ ((substr(split(historyDisplayEntry, \"/\")[-1], 0, 8) = \"session_\" && substr(split(historyDisplayEntry, \"/\")[-1], 18, 1) = \"_\" && substr(split(historyDisplayEntry, \"/\")[-1], 27, 1) = \"_\") && #(split(historyDisplayEntry, \"/\")[-1]) > 43 ? (substr(split(historyDisplayEntry, \"/\")[-1], 8, 10) ++ \" \" ++ replaceAll(substr(split(historyDisplayEntry, \"/\")[-1], 19, 8), \"-\", \":\")) ++ \"  |  \" ++ substr(split(historyDisplayEntry, \"/\")[-1], 28, #(split(historyDisplayEntry, \"/\")[-1]) - 43) : (substr(split(historyDisplayEntry, \"/\")[-1], 0, 8) = \"session_\" && substr(split(historyDisplayEntry, \"/\")[-1], 18, 1) = \"_\" && substr(split(historyDisplayEntry, \"/\")[-1], 27, 1) = \"_\") ? (substr(split(historyDisplayEntry, \"/\")[-1], 8, 10) ++ \" \" ++ replaceAll(substr(split(historyDisplayEntry, \"/\")[-1], 19, 8), \"-\", \":\")) ++ \"  |  previous format\" : \"Legacy  |  \" ++ substr(split(historyDisplayEntry, \"/\")[-1], 0, 8))"
+      },
+      "next": {
+        "onComplete": "134"
+      }
+    }
+  ]
+}

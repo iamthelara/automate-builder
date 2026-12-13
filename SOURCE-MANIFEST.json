@@ -1,0 +1,53 @@
+{
+  "as_of": "2026-12-13",
+  "scope": "Public SmartOrganizer script archive, not upstream AutomateWebBuilder source",
+  "script_count": 37,
+  "scripts": {
+    "development/early-experiments/SmartOrganizer_Exclude_Immediate_Folders.ts": "2a584f3f537793b4263f8723d49d73cc91547ad6f1a97f2461d3dae8fc88e049",
+    "development/early-experiments/SmartOrganizer_Exclude_Immediate_Folders_v2.ts": "705cd8e4df6ee624e504f5ad8640ed10f9cf9c4992ac874f6bb8a624212ecc5b",
+    "development/early-experiments/SmartOrganizer_Exclusion_Preflight_Debug.ts": "0ab412c19630578a3bda2ea1508ef18ff980ccb6ac4e6affb37a0e71fa3c3979",
+    "development/early-experiments/SmartOrganizer_Fix_Duplicate_Naming_Menu.ts": "28cc48af8ee3670d2f5a2d4b929cd8cede5f83ca30c7057a9cef0f5455378249",
+    "development/early-experiments/SmartOrganizer_Fix_History_Session_Labels.ts": "81b2a24abf6e81f2e007d38427d197fd6f9815a67bbf337b6472b071a905b2b9",
+    "development/early-experiments/SmartOrganizer_Hierarchical_Exclusions.ts": "eeff05181d31851e3b7da5eac931554f26ccf21df32be9b14d3117dfa40ab2d0",
+    "development/early-experiments/SmartOrganizer_History_DateTime_Menus.ts": "96759bc8389e9731263d59a9436635c6b067bbd7fa76041064f7fb89743d1894",
+    "development/early-experiments/SmartOrganizer_Move_History_To_Primary.ts": "cf642758fd1f3668ab49dddcba3880b41a774255ba5037767cc78326ea3add15",
+    "development/early-experiments/SmartOrganizer_Pruned_Scan_v3.ts": "639270c50018c4192435de4aa1b1ba56a1f2f541ff7a337398ac6922749832b4",
+    "development/early-experiments/SmartOrganizer_Pruned_Scan_v3_1.ts": "c0daaa90205cbdb09bf0eb36733d7d9fbfebc8df914d6d3fdf5149877df5bb60",
+    "development/early-experiments/SmartOrganizer_Robust_And_Source_History_v2.ts": "4dd9c08fbf0f7c14087cd5f469217e0bf9a8278601998b5327265039e25d2a9d",
+    "development/early-experiments/SmartOrganizer_Robust_Menus_v1.ts": "33a9c2dd0479eef2c21a7861d71933a2744644907f41091afc4522e19438ce30",
+    "development/early-experiments/SmartOrganizer_Scan_Audit_v3_2.ts": "b55f51df050160dfeab931969d9563cc6786a4aaffb27edab325b5bb18fce90c",
+    "development/legacy-repairs/repair_full_debug_native.ts": "2b116001b8a7bcbba471c3c44f9bc8b5cc094d490b701c7b156f779ae76a0b48",
+    "development/legacy-repairs/repair_organizer_expressions.ts": "f4e0fd502a00d09ec9fba9c3eecc1f89502708726a10a43b2db3a566149343ad",
+    "development/legacy-repairs/repair_organizer_names_duplicates.ts": "a5825aade3db9fdec329c5c0006774ca795243d3ad113799b0f0a88bfad178c9",
+    "development/legacy-repairs/repair_organizer_names_duplicates_v2.ts": "de68601e672da3395e1e6cd8cd08c00a5149ebdff1ae1d3b538cb32bfd201757",
+    "development/legacy-repairs/repair_organizer_stage1.ts": "797c23a8b98ecf455c0fae088ef35b7abfcd5c5a4a06443397690c97e8ad7f50",
+    "development/milestones/SmartOrganizer_v3_3_Profiles_Protection.ts": "a67f77ccf392bc87bf1817c429b2738734fbc7a5e9b13ccd49ac4960cc5cfa82",
+    "development/milestones/SmartOrganizer_v3_4_2_MoveOrganize_Menu02.ts": "02ea6734e3f2c07ce9ecb80488b9bd1ae076a089b1ba2d369818423d8bd5c6a7",
+    "development/milestones/SmartOrganizer_v3_4_MoveOrganize_Menu02.ts": "75fd52a490b788eaec8a4c983e9c357245a4143d1bcaa5b919de57f88b99335e",
+    "patches/SmartOrganizer_v3_6_10_SHA256_OUTPUT_VALIDATION_FIX.ts": "afda5b791785a34b2c29ea28ba452906e3ee180dc40d702521004e13bd2d193a",
+    "patches/SmartOrganizer_v3_6_11_Preset_Text_Type_Fix.ts": "444dc795f8dfef8703d9711398238ca868213d65119d8d271e92bed619f15301",
+    "patches/SmartOrganizer_v3_6_1_Nonblocking.ts": "12a4b05adf175435579dac738f2987e2a78d4620bc0e3c9af28fb778e36bddf1",
+    "patches/SmartOrganizer_v3_6_2_ImmediateFileChecks.ts": "1d347c92231c694062c598cf54adb96ea43fa586f538696ed152c874107d77df",
+    "patches/SmartOrganizer_v3_6_2_ImmediateFileChecks_BigIntFix.ts": "8194f272008f6c66288c1adfb6a0f49a14bcebd80866b43d670b71528ff43761",
+    "patches/SmartOrganizer_v3_6_2_ImmediateFileChecks_FIXED.ts": "93b27caa6bd57717b33d01a15025c7bfc9b66b5843fd6f7817729e4eeb7c472c",
+    "patches/SmartOrganizer_v3_6_2_ImmediateFileChecks_REBUILT.ts": "fe53ad2a260400cb8c1b3f933b7349c83a297ed9ae998eb24d2f12088cf1ff86",
+    "patches/SmartOrganizer_v3_6_3_Preset_Prompts.ts": "927d8ba0247cff7d47bfeba4bed08f82725398b47dc5e4cc63e7cb332fc08933",
+    "patches/SmartOrganizer_v3_6_4_Mode_Presets.ts": "5a43709680231e27242db3ad87a3b3ea3a6d486b978926a4b72fe0e83dea7853",
+    "patches/SmartOrganizer_v3_6_5_Direct_Presets.ts": "6b83381b5c2b0219a8274f135a07cd44667b823e6a707a910e866a78fbf29baf",
+    "patches/SmartOrganizer_v3_6_6_History_Mode_Folders.ts": "0ecb0f2e0c6e1eb51a2133b39352ce124269ab7ed0fcf4c30d3ef9c3bea996ce",
+    "patches/SmartOrganizer_v3_6_7_Fix_Duplicate_Key_Lookups.ts": "21a17983f6c45dae56d8d48e54145cc47d501b2474c16f6b48a8720cb57797af",
+    "patches/SmartOrganizer_v3_6_8_SHA256_DIAGNOSTICS.ts": "9aa4a7a9f889cef26bc542019b0ca012be33b5f67706f3292e9a0364cbd7b276",
+    "patches/SmartOrganizer_v3_6_9_SHA256_REGEX_AND_KEY_FIX.ts": "5a150ad23e477b459337716375b8dc1525bd61b0b92c8af16af9ef62cc2e0a42",
+    "patches/SmartOrganizer_v3_6_Consolidated.ts": "cb27ad170436d64d47899f271971d44ad24558f0f70675f3b0df23da5497db76",
+    "release-builder/SmartOrganizer_v3_7_0_Release_Finalizer.ts": "38da49fbb9dd2f60507c1d8b6df3cdbef73cdc527f9d84b59585f2f9bc3e5856"
+  },
+  "source_review_zip_ts_count": 36,
+  "source_review_zip_identical_duplicate_omitted": [
+    "repair_full_debug_native(1).ts"
+  ],
+  "redacted_local_username_in_comment_examples": [
+    "SmartOrganizer_v3_6_3_Preset_Prompts.ts",
+    "SmartOrganizer_v3_6_4_Mode_Presets.ts",
+    "SmartOrganizer_Robust_And_Source_History_v2.ts"
+  ]
+}
