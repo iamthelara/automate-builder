@@ -7,6 +7,8 @@ Development source, historical patchers and final-release packager for the **Sma
 - `patches/` — versioned TypeScript patches, including the v3.6.1 baseline and v3.6.2–v3.6.11 changes.
 - `launchers/` — historical PowerShell entry points. **They require the matching TypeScript file beside the launcher**, as described in [BUILDING.md](BUILDING.md).
 - `development/early-experiments/` — experimental naming, scan pruning, exclusion and history scripts.
+- `development/v3.7.x/` — experimental v3.7.5–v3.7.9 TypeScript patch sources and PowerShell builders. The v3.7.1–v3.7.4 milestones are documented separately while their source archives await direct publication.
+- `docs/DEVELOPMENT-v3.7.1-v3.7.9.md` — detailed development history, safety notes and test status.
 - `development/milestones/` — earlier v3.3/v3.4 development stages.
 - `development/legacy-repairs/` — historical repair utilities.
 - `development/reference-exports/` — v3.6.8 JSON graph export (not a native `.flo`).
