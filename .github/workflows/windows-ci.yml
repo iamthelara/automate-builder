@@ -1,0 +1,95 @@
+name: Windows setup and offline editor CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-install:
+    name: Windows / Node ${{ matrix.node }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24', '26']
+    steps:
+      - name: Checkout Windows tooling
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+
+      - name: Exercise npm 12 on Node.js 26
+        if: matrix.node == '26'
+        shell: pwsh
+        run: npm.cmd install --global npm@12
+
+      - name: Display tool versions
+        shell: pwsh
+        run: |
+          git.exe --version
+          node.exe --version
+          npm.cmd --version
+          $PSVersionTable.PSVersion.ToString()
+
+      - name: Fresh install, upstream tests and offline build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $upstream = Join-Path $env:RUNNER_TEMP 'AutomateWebBuilder-CI'
+          & .\scripts\Setup-AutomateWebBuilder.ps1 -UpstreamDirectory $upstream
+          $html = Join-Path $upstream 'dist\automate-web-builder.html'
+          if (-not (Test-Path -LiteralPath $html -PathType Leaf)) {
+              throw "Offline HTML missing after first setup: $html"
+          }
+
+      - name: Repeated repair and repeated setup are idempotent
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $upstream = Join-Path $env:RUNNER_TEMP 'AutomateWebBuilder-CI'
+          $buildScript = Join-Path $upstream 'scripts\build-singlefile.mjs'
+          $originalHash = (Get-FileHash -LiteralPath $buildScript -Algorithm SHA256).Hash
+
+          & .\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1 -UpstreamDirectory $upstream -NoBuild
+          & .\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1 -UpstreamDirectory $upstream -NoBuild
+          & .\scripts\Setup-AutomateWebBuilder.ps1 -UpstreamDirectory $upstream -SkipTests
+
+          $newHash = (Get-FileHash -LiteralPath $buildScript -Algorithm SHA256).Hash
+          if ($newHash -ne $originalHash) {
+              throw 'Repeat setup changed the already patched single-file build script.'
+          }
+
+          $source = [IO.File]::ReadAllText($buildScript)
+          foreach ($expected in @('html = html.replace(link, () => ', "html = html.replace('</body>', () => ")) {
+              if ([regex]::Matches($source, [regex]::Escape($expected)).Count -ne 1) {
+                  throw "Missing or duplicated correction: $expected"
+              }
+          }
+          if ($source.Contains('() => () =>')) {
+              throw 'Duplicate replacement callback detected.'
+          }
+
+          foreach ($patch in @(
+              'patches\automatewebbuilder-windows-compatibility.patch',
+              'patches\automatewebbuilder-offline-html-replacement-fix.patch'
+          )) {
+              $patchPath = Join-Path $env:GITHUB_WORKSPACE $patch
+              & git.exe -C $upstream apply --reverse --check $patchPath
+              if ($LASTEXITCODE -ne 0) { throw "Patch is missing or malformed: $patch" }
+          }
+
+          $html = Join-Path $upstream 'dist\automate-web-builder.html'
+          if (-not (Test-Path -LiteralPath $html -PathType Leaf)) {
+              throw "Offline HTML missing after repeated setup: $html"
+          }
+          Write-Host 'PASS: first setup, repeated repair and repeated setup completed without duplicate callbacks.'

@@ -20,6 +20,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+if ($SkipOfflineBuild -and $OpenEditor) {
+    throw 'Cannot use -OpenEditor with -SkipOfflineBuild.'
+}
 
 $upstreamUrl = 'https://github.com/SMUsamaShah/AutomateWebBuilder.git'
 $testedCommit = '140979dca519196a8d04ced7dfa206d123aeb81d'
@@ -72,20 +75,28 @@ if ($LASTEXITCODE -ne 0 -or $head -ne $testedCommit) {
 
 Push-Location -LiteralPath $upstreamDir
 try {
-    Write-Host 'Installing exact locked dependencies...' -ForegroundColor Cyan
-    Invoke-Checked 'npm.cmd' @('ci','--no-audit','--no-fund')
-
-    & git apply --reverse --check $patch 2>$null
+    # Apply package.json allowScripts approvals BEFORE npm 12 installs packages.
+    & git.exe apply --reverse --check $patch 2>$null
     if ($LASTEXITCODE -eq 0) {
         Write-Host 'Windows compatibility patch already applied.'
     } else {
-        & git apply --check $patch 2>$null
+        & git.exe apply --check $patch 2>$null
         if ($LASTEXITCODE -ne 0) {
-            throw 'Cannot apply Windows compatibility patch cleanly. Check your upstream revision and any local edits; no files will be force-reset.'
+            throw 'Cannot apply Windows compatibility patch cleanly. Check your upstream revision and local edits; nothing will be reset.'
         }
-        Invoke-Checked 'git' @('apply',$patch)
+        Invoke-Checked 'git.exe' @('apply',$patch)
         Write-Host 'Windows compatibility patch applied.'
     }
+
+    $repair = Join-Path $PSScriptRoot 'Repair-AutomateWebBuilder-VisualEditor.ps1'
+    if (-not (Test-Path -LiteralPath $repair -PathType Leaf)) {
+        throw "Missing visual editor repair helper: $repair"
+    }
+    # Patch the single-file bundler before npm installation, even if building is skipped.
+    & $repair -UpstreamDirectory $upstreamDir -NoBuild
+
+    Write-Host 'Installing exact locked dependencies...' -ForegroundColor Cyan
+    Invoke-Checked 'npm.cmd' @('ci','--no-audit','--no-fund')
 
     Write-Host 'Regenerating block index and statistics...' -ForegroundColor Cyan
     Invoke-Checked 'npm.cmd' @('run','blocks','--','--write-index')
@@ -100,10 +111,6 @@ try {
 
     if (-not $SkipOfflineBuild) {
         Write-Host 'Repairing and validating self-contained visual editor...' -ForegroundColor Cyan
-        $repair = Join-Path $PSScriptRoot 'Repair-AutomateWebBuilder-VisualEditor.ps1'
-        if (-not (Test-Path -LiteralPath $repair -PathType Leaf)) {
-            throw "Missing visual editor repair helper: $repair"
-        }
         & $repair -UpstreamDirectory $upstreamDir -OpenEditor:$OpenEditor
         if (-not $?) { throw 'The visual editor repair/build failed.' }
     }

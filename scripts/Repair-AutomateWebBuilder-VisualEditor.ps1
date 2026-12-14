@@ -6,7 +6,8 @@
   The pinned upstream build-singlefile.mjs passes inline CSS/JS as a string
   replacement into String.replace(). JavaScript replacement sequences such as
   $& are expanded, corrupting the bundle into invalid HTML tokens. A callback
-  replacement preserves the original text. This command is idempotent.
+  replacement preserves the original text. The checked-in patch is applied
+  only when needed, so repeated runs are safe.
 .EXAMPLE
   pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1 -OpenEditor
 #>
@@ -24,33 +25,38 @@ $buildScript = Join-Path $root 'scripts\build-singlefile.mjs'
 if (-not (Test-Path -LiteralPath $buildScript -PathType Leaf)) {
     throw "Upstream build script not found: $buildScript"
 }
-$original = [IO.File]::ReadAllText($buildScript)
-$fixed = $original
-
-$replacements = @(
-    @{ Old = 'html = html.replace(link, ';        New = 'html = html.replace(link, () => ' },
-    @{ Old = "html = html.replace('</body>', ";   New = "html = html.replace('</body>', () => " }
-)
-foreach ($entry in $replacements) {
-    $old = [string]$entry.Old
-    $new = [string]$entry.New
-    $count = [regex]::Matches($fixed, [regex]::Escape($old)).Count
-    if ($count -eq 1) {
-        $fixed = $fixed.Replace($old, $new)
-    } elseif ($count -eq 0 -and $fixed.Contains($new)) {
-        Write-Host "Already patched: $new"
-    } else {
-        throw "Unexpected source layout; refusing unsafe replacement: $old"
-    }
+$fixPatch = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\patches\automatewebbuilder-offline-html-replacement-fix.patch'))
+if (-not (Test-Path -LiteralPath $fixPatch -PathType Leaf)) {
+    throw "Offline HTML fix patch not found: $fixPatch"
 }
-if ($fixed -cne $original) {
+if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
+    throw 'Git for Windows is required to validate and apply the offline HTML repair.'
+}
+
+# A reverse-check succeeds only when both exact upstream corrections are present.
+# Unlike a substring replacement, this cannot create repeated "() =>" callbacks.
+& git.exe -C $root apply --reverse --check $fixPatch 2>$null
+if ($LASTEXITCODE -eq 0) {
+    Write-Host 'Offline HTML fix already applied; no changes needed.'
+} else {
+    & git.exe -C $root apply --check $fixPatch 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Offline HTML patch is neither cleanly applicable nor fully applied. Review scripts/build-singlefile.mjs; no changes were made.'
+    }
     $backup = "$buildScript.bak"
     if (-not (Test-Path -LiteralPath $backup -PathType Leaf)) {
         Copy-Item -LiteralPath $buildScript -Destination $backup
     }
-    [IO.File]::WriteAllText($buildScript, $fixed, ([System.Text.UTF8Encoding]::new($false)))
+    & git.exe -C $root apply $fixPatch
+    if ($LASTEXITCODE -ne 0) { throw 'Applying the offline HTML patch failed.' }
     Write-Host "Patched: $buildScript" -ForegroundColor Green
 }
+
+& git.exe -C $root apply --reverse --check $fixPatch 2>$null
+if ($LASTEXITCODE -ne 0) {
+    throw 'The offline HTML patch did not validate after repair.'
+}
+
 if ($NoBuild) { return }
 
 if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw 'Node.js/npm is not installed or not in PATH.' }

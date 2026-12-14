@@ -9,8 +9,9 @@ Tested upstream commit: `140979dca519196a8d04ced7dfa206d123aeb81d`
 ## What the patch changes
 
 - Runs the block CLI and statistics generator through the locally installed `tsx` runner to avoid Windows `npx` subprocess `ENOENT`.
-- Records `allowScripts` settings for selected `esbuild` versions.
+- Records `allowScripts` settings for selected `esbuild` versions (relevant for npm 12).
 - Does not replace the upstream web app, native FLO library, or source data.
+- A separate [offline HTML patch](../patches/automatewebbuilder-offline-html-replacement-fix.patch) uses JavaScript replacement callbacks so `$&` in bundled code is not expanded.
 
 ## One-command setup
 
@@ -18,7 +19,7 @@ Tested upstream commit: `140979dca519196a8d04ced7dfa206d123aeb81d`
 pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Setup-AutomateWebBuilder.ps1"
 ```
 
-The script needs Git, Node.js/npm, and PowerShell 7. It checks out the pinned upstream commit in a separate directory, installs packages, applies the patch if necessary, regenerates block/statistics docs, tests, and builds the visual editor into `dist/automate-web-builder.html`.
+The script needs Git, Node.js/npm, and PowerShell 7. It checks out the pinned upstream commit in a separate directory, applies both patches idempotently **before installing npm dependencies**, regenerates block/statistics docs, tests, and builds and syntax-checks the visual editor into `dist/automate-web-builder.html`.
 
 ## Previously observed test results
 
@@ -28,3 +29,7 @@ The script needs Git, Node.js/npm, and PowerShell 7. It checks out the pinned up
 - Failed: 0.
 
 These are **historical results** from the Windows PowerShell 7 environment, not a new CI execution. The tool must be tested again after installation and it does not replace Android runtime validation of a flow.
+
+## Regression checks
+
+[Windows CI](../.github/workflows/windows-ci.yml) installs the pinned upstream checkout on Windows with Node.js 24 and 26, executes the upstream tests and offline build, reruns setup, and verifies the offline patch remained applied exactly once. Check the workflow run before claiming fresh Windows validation. No CI job executes Automate flows on Android.

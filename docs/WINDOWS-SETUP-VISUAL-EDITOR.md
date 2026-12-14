@@ -17,7 +17,7 @@ Keep `automate-builder` and `AutomateWebBuilder` in **separate directories**. An
 | Tool | Required? | Why | Download |
 | --- | --- | --- | --- |
 | **Git for Windows** | Yes for local checkout | Clone repositories, switch to the pinned commit, apply patch | https://git-scm.com/download/win |
-| **Node.js and npm** | Yes to install/build/run locally | TypeScript, Vite, React and the FLO tooling | https://nodejs.org/en/download |
+| **Node.js and npm** | Yes to install/build/run locally | Node.js **26 LTS** recommended; Windows CI also checks Node.js 24. Use bundled npm (`npm.cmd`). | https://nodejs.org/en/download |
 | **PowerShell 7** | Yes for the provided setup script | Runs the Windows automation and displays diagnostics | https://github.com/PowerShell/PowerShell/releases |
 | **Firefox / Chrome / Edge** | Yes for graphical UI | Displays the browser-based editor | Existing browser |
 | **LlamaLab Automate on Android** | Only for device import/testing | Executes the `.flo` on Android | https://llamalab.com/automate/ |
@@ -60,12 +60,12 @@ The script:
 
 1. Downloads upstream to `Desktop\AutomateWebBuilder` (or reuses that checkout).
 2. Checks out **tested commit `140979dca519196a8d04ced7dfa206d123aeb81d`** rather than silently following future upstream changes.
-3. Executes `npm.cmd ci` using the upstream lockfile.
-4. Applies the Windows compatibility patch, or detects that it was already applied.
+3. Applies the Windows compatibility patch and the offline HTML repair **before `npm.cmd ci`**; either patch is skipped if already applied.
+4. Installs exact locked npm dependencies (including npm 12-approved esbuild install scripts).
 5. Regenerates the block index and statistics and runs `npm test`.
-6. Executes `npm run build:single` to create the standalone editor.
+6. Executes `npm run build:single` and validates the generated HTML and embedded JavaScript with Node.
 
-**Important:** The script refuses to overwrite an unrelated directory or switch a dirty Git checkout to another commit. Its previous recorded Windows test result was **103 passed, 8 skipped**; the new installation must show its own result.
+**Important:** The script refuses to overwrite an unrelated directory or switch a dirty Git checkout to another commit. A previously recorded Windows run reported **103 passed, 8 skipped**; check the [Windows CI workflow](../.github/workflows/windows-ci.yml) or your new installation logs for current results. Rerunning the installer is supported; the patch is not duplicated.
 
 For a custom upstream destination:
 
@@ -107,7 +107,7 @@ npm.cmd run build:single
 Invoke-Item ".\dist\automate-web-builder.html"
 ```
 
-This produces `dist/automate-web-builder.html`, which includes the editor in one HTML document. **After building it, you can open it again later without running Node or Vite.** If the single HTML file fails, run the live dev server and check your browser console.
+The automated installer applies the offline bundler fix before this command. **Manual builders must apply both patches first**; see [BUILDING.md](../BUILDING.md). This produces `dist/automate-web-builder.html`, which includes the editor in one HTML document. **After building it, you can open it again later without running Node or Vite.** If the single HTML file fails, run the live dev server and check your browser console.
 
 To rebuild the static-site version for web hosting (not needed for offline use):
 
@@ -170,7 +170,8 @@ Do **not** commit or redistribute the extracted font/APK in the GitHub repositor
 | Existing upstream folder contains uncommitted changes | Keep a backup; the setup script intentionally will not discard them during checkout. |
 | `npm test` reports stale `docs/STATS.md` | Run `npm.cmd run docs:stats` then `npm.cmd test`. |
 | Browser says localhost refused connection | Start `npm.cmd run dev` and open the actual URL printed by Vite. |
-| `dist` has no single HTML | Run `npm.cmd run build:single` and inspect its error output. |
+| `dist` has no single HTML | Run the repair helper from the tooling repository; it rebuilds and validates the HTML. |
+| Repeated setup causes a blank page | Update this repository to the latest `main`; the patched repair helper checks Git patch state before changing source. |
 | Icons appear as initials | Optional font not installed; this is normal. |
 | Imported FLO shows parsing error | Save original, verify version/tool compatibility and run `npm.cmd run lint -- PATH`; do not resave if the editor refuses a safe round trip. |
 | An Android flow fails despite a valid FLO | Static verification cannot replace real Android tests, especially storage permissions and dialogs. |
@@ -192,4 +193,8 @@ git -C $repo pull --ff-only origin main
 pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
 ```
 
-If you renamed the local tools folder, set `$repo` to `$HOME\Desktop\automate-builder` instead. The script backs up the original build tool, applies two safe replacement-callback edits, rebuilds the single HTML file, checks its HTML body delimiters, and syntax-checks its inline JavaScript using Node. Future runs of `Setup-AutomateWebBuilder.ps1` also apply this fix automatically. The live editor (`npm.cmd run dev`) bypasses this packaging problem.
+If you renamed the local tools folder, set `$repo` to `$HOME\Desktop\automate-builder` instead. The helper backs up the original build tool if needed, checks the committed two-line patch through Git, applies it only if absent, rebuilds the single HTML file, checks its body delimiters, and syntax-checks its inline JavaScript using Node. It refuses partially patched source rather than generating doubled callbacks. Future runs of `Setup-AutomateWebBuilder.ps1` also apply this fix automatically. The live editor (`npm.cmd run dev`) bypasses this packaging problem.
+
+## 10. Windows CI and repeat-install checks
+
+The [Windows CI workflow](../.github/workflows/windows-ci.yml) exercises the setup on Node.js 24 and 26, builds the standalone HTML, runs the upstream tests, and repeats installation to catch non-idempotent repairs. Windows CI does not verify browser interactions or execution of `.flo` files on Android.

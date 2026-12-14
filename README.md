@@ -1,5 +1,7 @@
 # Automate Builder — Windows setup and visual Automate flow editor
 
+[![Windows setup CI](https://github.com/iamthelara/automate-builder/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/iamthelara/automate-builder/actions/workflows/windows-ci.yml)
+
 Windows compatibility and setup helpers for the upstream [SMUsamaShah/AutomateWebBuilder](https://github.com/SMUsamaShah/AutomateWebBuilder) project. The upstream application provides a **browser-based graphical editor for LlamaLab Automate `.flo` files**, plus a native file codec, lint and block-inspection commands.
 
 **The actual visual editor is in the upstream repository, not copied into this one.** This repository contains the Windows patch, a PowerShell installer, and reproducible setup instructions.
@@ -43,7 +45,10 @@ Open Vite's Local URL, usually http://localhost:5173/.
 ## Repository contents
 
 - [`scripts/Setup-AutomateWebBuilder.ps1`](scripts/Setup-AutomateWebBuilder.ps1) — checked Windows installer + offline visual editor build.
-- [`patches/automatewebbuilder-windows-compatibility.patch`](patches/automatewebbuilder-windows-compatibility.patch) — Windows test-run compatibility changes.
+- [`patches/automatewebbuilder-windows-compatibility.patch`](patches/automatewebbuilder-windows-compatibility.patch) — Windows test-run compatibility and npm 12 install-script approvals.
+- [`patches/automatewebbuilder-offline-html-replacement-fix.patch`](patches/automatewebbuilder-offline-html-replacement-fix.patch) — two-line single-file bundler fix.
+- [`scripts/Repair-AutomateWebBuilder-VisualEditor.ps1`](scripts/Repair-AutomateWebBuilder-VisualEditor.ps1) — repeat-safe patch and offline HTML validation.
+- [Windows CI](.github/workflows/windows-ci.yml) — fresh install, tests, offline bundle build, and repeat install on Node.js 24 and 26.
 - [`docs/WINDOWS-DEVELOPMENT.md`](docs/WINDOWS-DEVELOPMENT.md) — restoration notes and historical test evidence.
 - [`docs/WINDOWS-SETUP-VISUAL-EDITOR.md`](docs/WINDOWS-SETUP-VISUAL-EDITOR.md) — full tutorial.
 
@@ -72,4 +77,5 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebB
 
 Use `$HOME\Desktop\automate-builder` instead if that is your local tooling folder. This helper rebuilds the offline HTML and validates its embedded JavaScript. The local Vite editor (`npm.cmd run dev`) is unaffected.
 
-- [`patches/automatewebbuilder-offline-html-replacement-fix.patch`](patches/automatewebbuilder-offline-html-replacement-fix.patch) — portable two-line patch fixing the blank offline browser editor; setup also repairs it automatically.
+
+The repair helper checks the committed patch with Git before applying it. Running the helper or installer repeatedly does not add duplicate callbacks. **Both patches are applied before `npm ci`**; the offline bundle is syntax-checked after building. See the [Windows CI workflow](.github/workflows/windows-ci.yml) for automated regression coverage. This is not a substitute for Android runtime testing.
