@@ -99,14 +99,13 @@ try {
     }
 
     if (-not $SkipOfflineBuild) {
-        Write-Host 'Building self-contained visual editor...' -ForegroundColor Cyan
-        Invoke-Checked 'npm.cmd' @('run','build:single')
-        $html = Join-Path $upstreamDir 'dist\automate-web-builder.html'
-        if (-not (Test-Path -LiteralPath $html -PathType Leaf)) {
-            throw "Build completed without expected HTML output: $html"
+        Write-Host 'Repairing and validating self-contained visual editor...' -ForegroundColor Cyan
+        $repair = Join-Path $PSScriptRoot 'Repair-AutomateWebBuilder-VisualEditor.ps1'
+        if (-not (Test-Path -LiteralPath $repair -PathType Leaf)) {
+            throw "Missing visual editor repair helper: $repair"
         }
-        Write-Host "OFFLINE VISUAL EDITOR: $html" -ForegroundColor Green
-        if ($OpenEditor) { Invoke-Item -LiteralPath $html }
+        & $repair -UpstreamDirectory $upstreamDir -OpenEditor:$OpenEditor
+        if (-not $?) { throw 'The visual editor repair/build failed.' }
     }
     Write-Host 'SUCCESS: AutomateWebBuilder is set up.' -ForegroundColor Green
     Write-Host "To run the live browser editor: cd '$upstreamDir'; npm.cmd run dev"

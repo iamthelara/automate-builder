@@ -178,3 +178,18 @@ Do **not** commit or redistribute the extracted font/APK in the GitHub repositor
 ## Attribution
 
 The browser editor, codec, block schema, and React/Vite frontend are created by **[SMUsamaShah](https://github.com/SMUsamaShah)**. This repository provides Windows compatibility tooling and setup guidance; it is **not** a fork or a redistribution of the full upstream application. Upstream code is MIT licensed. Automate and its icons belong to LlamaLab.
+
+
+## Fix: offline HTML opens to a blank white page
+
+A previously generated ~633 KB `automate-web-builder.html` can contain broken JavaScript despite 103 upstream tests passing. The root cause is the pinned upstream build script `scripts/build-singlefile.mjs`: it embeds the minified JS as a replacement string, accidentally expanding literal `$&` into `</body>` and corrupting React code.
+
+Update this Windows tooling repository and rebuild with the included repair helper:
+
+```powershell
+$repo = "$HOME\Desktop\smartorganizer-flo-builder"
+git -C $repo pull --ff-only origin main
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
+```
+
+If you renamed the local tools folder, set `$repo` to `$HOME\Desktop\automate-builder` instead. The script backs up the original build tool, applies two safe replacement-callback edits, rebuilds the single HTML file, checks its HTML body delimiters, and syntax-checks its inline JavaScript using Node. Future runs of `Setup-AutomateWebBuilder.ps1` also apply this fix automatically. The live editor (`npm.cmd run dev`) bypasses this packaging problem.

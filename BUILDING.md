@@ -44,3 +44,13 @@ npm.cmd run build:single
 The prior recorded Windows test result (103 passed, 8 skipped) is **historical**; it is not a claim that a fresh local installation or a user's FLO has been independently tested.
 
 SmartOrganizer source code and native flow releases are separate: [iamthelara/smartorganizer-automate](https://github.com/iamthelara/smartorganizer-automate).
+
+## Repair a blank offline editor
+
+The original pinned upstream single-file HTML packager expands `$&` inside minified JavaScript, generating invalid `</body>` fragments. The setup script now automatically runs `scripts/Repair-AutomateWebBuilder-VisualEditor.ps1` before opening the offline editor. The repair is idempotent and runs `node --check` on the generated JavaScript.
+
+For a previously built blank HTML:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File '.\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1' -OpenEditor
+```

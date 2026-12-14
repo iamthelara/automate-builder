@@ -56,3 +56,18 @@ Open Vite's Local URL, usually http://localhost:5173/.
 Full AutomateWebBuilder copyright and original work belong to [SMUsamaShah](https://github.com/SMUsamaShah), licensed MIT upstream. This project is an independent compatibility helper, not an official LlamaLab editor.
 
 A structurally valid `.flo` is not necessarily safe to execute on Android; always test storage-moving flows using disposable files.
+
+
+### Blank page after building the offline HTML?
+
+The pinned upstream single-file packager can corrupt embedded React JavaScript when it expands literal `$&` sequences in its replacement strings. This is why a build can report success and still show a blank browser window.
+
+The installer now fixes this automatically. Existing installations can run the repair helper:
+
+```powershell
+$repo = "$HOME\Desktop\smartorganizer-flo-builder"
+git -C $repo pull --ff-only origin main
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
+```
+
+Use `$HOME\Desktop\automate-builder` instead if that is your local tooling folder. This helper rebuilds the offline HTML and validates its embedded JavaScript. The local Vite editor (`npm.cmd run dev`) is unaffected.

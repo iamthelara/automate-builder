@@ -48,7 +48,7 @@ if ($fixed -cne $original) {
     if (-not (Test-Path -LiteralPath $backup -PathType Leaf)) {
         Copy-Item -LiteralPath $buildScript -Destination $backup
     }
-    [IO.File]::WriteAllText($buildScript, $fixed, (New-Object System.Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($buildScript, $fixed, ([System.Text.UTF8Encoding]::new($false)))
     Write-Host "Patched: $buildScript" -ForegroundColor Green
 }
 if ($NoBuild) { return }
@@ -76,7 +76,7 @@ try {
     }
     $temp = Join-Path ([IO.Path]::GetTempPath()) ('awb-js-' + [guid]::NewGuid().ToString('N') + '.cjs')
     try {
-        [IO.File]::WriteAllText($temp, $js, (New-Object System.Text.UTF8Encoding($false)))
+        [IO.File]::WriteAllText($temp, $js, ([System.Text.UTF8Encoding]::new($false)))
         & node.exe --check $temp
         if ($LASTEXITCODE -ne 0) { throw 'Generated JavaScript failed syntax validation.' }
     } finally {
