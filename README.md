@@ -6,41 +6,48 @@ Windows compatibility and setup helpers for the upstream [SMUsamaShah/AutomateWe
 
 **The actual visual editor is in the upstream repository, not copied into this one.** This repository contains the Windows patch, a PowerShell installer, and reproducible setup instructions.
 
-## Start here
+## Installation guide — Windows 10/11
 
-**[Full Windows setup, required tools, browser visual editor, offline HTML, and troubleshooting](docs/WINDOWS-SETUP-VISUAL-EDITOR.md)**
+**[Complete step-by-step installation and usage guide](docs/WINDOWS-SETUP-VISUAL-EDITOR.md)** · [Advanced manual build](BUILDING.md)
 
-**[Quick start and manual build commands](BUILDING.md)**
+### Required tools
 
-### Required on Windows
+- [Git for Windows](https://git-scm.com/download/win)
+- [Node.js with npm](https://nodejs.org/en/download) (Node.js 24 or 26; both tested by Windows CI)
+- [PowerShell 7](https://github.com/PowerShell/PowerShell/releases)
+- Firefox, Chrome or Edge
 
-- Git for Windows: https://git-scm.com/download/win
-- Node.js with npm: https://nodejs.org/en/download
-- PowerShell 7: https://github.com/PowerShell/PowerShell/releases
-- Firefox / Chrome / Edge for the visual flowchart canvas
+No Android Studio, ADB, Java, Python, Docker or VPS is required for normal use.
 
-No Android Studio, ADB, Java, Python, Docker, or VPS is required for normal use.
+### Quick start — fresh installation
 
-### Install and build offline graphical editor
+Run in PowerShell 7 after installing the prerequisites:
 
 ```powershell
 $desktop = [Environment]::GetFolderPath('Desktop')
-git clone https://github.com/iamthelara/automate-builder.git "$desktop\automate-builder"
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$desktop\automate-builder\scripts\Setup-AutomateWebBuilder.ps1" -OpenEditor
+$repo = Join-Path $desktop 'automate-builder'
+
+git clone https://github.com/iamthelara/automate-builder.git $repo
+if ($LASTEXITCODE -ne 0) { throw 'Git clone failed. If the folder already exists, use the update command instead.' }
+
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Setup-AutomateWebBuilder.ps1" -OpenEditor
+if ($LASTEXITCODE -ne 0) { throw 'Setup failed. Review the output above.' }
 ```
 
-This uses a separately downloaded copy of the upstream application at a **tested pinned commit**. Existing checkout changes are not force-reset. The HTML output is `Desktop\AutomateWebBuilder\dist\automate-web-builder.html` and works offline once built.
+The installer creates two separate Desktop folders: `automate-builder` (this tooling repository) and `AutomateWebBuilder` (the pinned upstream application). It applies both patches before installing dependencies, runs tests, builds and validates the offline HTML, and opens it.
 
-### Use live local browser UI instead
+### Choose the command you need
 
-```powershell
-cd "$HOME\Desktop\AutomateWebBuilder"
-npm.cmd run dev
-```
+| What you want to do | Command |
+| --- | --- |
+| Install from scratch | [1. Fresh installation](docs/WINDOWS-SETUP-VISUAL-EDITOR.md#1-fresh-installation) |
+| Update tooling, reinstall dependencies, test and rebuild | [2. Full update and rebuild](docs/WINDOWS-SETUP-VISUAL-EDITOR.md#2-full-update-and-rebuild) |
+| Fix a blank offline editor or rebuild only the HTML | [3. Repair or rebuild offline HTML](docs/WINDOWS-SETUP-VISUAL-EDITOR.md#3-repair-or-rebuild-offline-html) |
+| Open the editor without reinstalling | [4. Open the editor](docs/WINDOWS-SETUP-VISUAL-EDITOR.md#4-open-the-editor) |
 
-Open Vite's Local URL, usually http://localhost:5173/.
+**Do not run all four procedures every time.** A full setup already builds and repairs the offline editor; the repair-only procedure is an alternative when dependencies are already installed. Opening the existing HTML requires neither an update nor a rebuild.
 
-**No-install option:** the upstream author also provides https://xosh.org/AutomateWebBuilder/ for browsing and editing flows entirely in your browser.
+**No-install option:** the upstream author hosts https://xosh.org/AutomateWebBuilder/.
 
 ## Repository contents
 
@@ -63,19 +70,8 @@ Full AutomateWebBuilder copyright and original work belong to [SMUsamaShah](http
 A structurally valid `.flo` is not necessarily safe to execute on Android; always test storage-moving flows using disposable files.
 
 
-### Blank page after building the offline HTML?
+## Troubleshooting and validation
 
-The pinned upstream single-file packager can corrupt embedded React JavaScript when it expands literal `$&` sequences in its replacement strings. This is why a build can report success and still show a blank browser window.
+For a blank offline page, use the [repair-only procedure](docs/WINDOWS-SETUP-VISUAL-EDITOR.md#3-repair-or-rebuild-offline-html). The pinned upstream bundler could expand literal `$&` in replacement strings; both the setup and repair helpers apply the committed fix idempotently and syntax-check the generated JavaScript.
 
-The installer now fixes this automatically. Existing installations can run the repair helper:
-
-```powershell
-$repo = "$HOME\Desktop\smartorganizer-flo-builder"
-git -C $repo pull --ff-only origin main
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
-```
-
-Use `$HOME\Desktop\automate-builder` instead if that is your local tooling folder. This helper rebuilds the offline HTML and validates its embedded JavaScript. The local Vite editor (`npm.cmd run dev`) is unaffected.
-
-
-The repair helper checks the committed patch with Git before applying it. Running the helper or installer repeatedly does not add duplicate callbacks. **Both patches are applied before `npm ci`**; the offline bundle is syntax-checked after building. See the [Windows CI workflow](.github/workflows/windows-ci.yml) for automated regression coverage. This is not a substitute for Android runtime testing.
+[Windows CI run #1](https://github.com/iamthelara/automate-builder/actions/runs/49237359705) passed fresh and repeated setup on Node.js 24 and Node.js 26 with npm 12. See the badge above for subsequent runs. Windows runner checks do not establish browser interaction or Android runtime compatibility.

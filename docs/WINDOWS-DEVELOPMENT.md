@@ -13,13 +13,9 @@ Tested upstream commit: `140979dca519196a8d04ced7dfa206d123aeb81d`
 - Does not replace the upstream web app, native FLO library, or source data.
 - A separate [offline HTML patch](../patches/automatewebbuilder-offline-html-replacement-fix.patch) uses JavaScript replacement callbacks so `$&` in bundled code is not expanded.
 
-## One-command setup
+## Installation and maintenance
 
-```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Setup-AutomateWebBuilder.ps1"
-```
-
-The script needs Git, Node.js/npm, and PowerShell 7. It checks out the pinned upstream commit in a separate directory, applies both patches idempotently **before installing npm dependencies**, regenerates block/statistics docs, tests, and builds and syntax-checks the visual editor into `dist/automate-web-builder.html`.
+See the [complete Windows installation guide](WINDOWS-SETUP-VISUAL-EDITOR.md) for the canonical commands. The setup helper checks out the pinned upstream commit in a separate directory, applies both patches idempotently before installing npm dependencies, regenerates block/statistics docs, runs tests, and builds and syntax-checks the visual editor. For advanced manual reproduction see [BUILDING.md](../BUILDING.md).
 
 ## Previously observed test results
 

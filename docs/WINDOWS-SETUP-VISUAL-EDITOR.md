@@ -1,8 +1,8 @@
 # Windows setup and browser visual editor — Automate Builder
 
-**Updated 14 December 2026.** This guide is for **Windows 10/11 with PowerShell 7**. It installs the original **SMUsamaShah/AutomateWebBuilder** locally, applies this repository's Windows compatibility patch, and shows how to open and edit Android Automate `.flo` files in a desktop browser.
+**Updated 14 December 2026.** This guide is for **Windows 10/11 with PowerShell 7**. It installs the original **SMUsamaShah/AutomateWebBuilder** locally, applies this repository's Windows compatibility and offline HTML patches, and shows how to open and edit Android Automate `.flo` files in a desktop browser.
 
-## 1. Understand the two repositories
+## Repository layout
 
 | Repository | Purpose |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 Keep `automate-builder` and `AutomateWebBuilder` in **separate directories**. An Automate flow is not a Windows executable; the editor does **not** run Automate flows on your PC.
 
-## 2. Required tools
+## Required tools
 
 | Tool | Required? | Why | Download |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ $PSVersionTable.PSVersion
 
 If a command is not found after installation, reopen PowerShell. On Windows use **`npm.cmd`** in these instructions; this avoids confusion with PowerShell's `npm.ps1` execution-policy rules.
 
-## 3. Easiest option: view a flow without installing anything
+## No-install option
 
 The upstream project hosts a live visual editor at:
 
@@ -46,76 +46,127 @@ Open it in a desktop browser; choose **Open/Import FLO** (wording may vary), sel
 
 For a fully local/offline editor, follow the remaining steps.
 
-## 4. First-time automated local installation
+## Choose your local installation or maintenance procedure
 
-Open **PowerShell 7** and run:
+Run the relevant command in **PowerShell 7**. Each procedure is independent; there is no need to execute all of them. The default folder name for this repository is now **automate-builder**, not smartorganizer-flo-builder.
+
+### 1. Fresh installation
+
+Use this once on a new PC or after deliberately removing both local checkouts. Before deleting anything, back up unpublished flows, custom scripts, and uncommitted work. A new clone will not restore local-only files.
 
 ```powershell
 $desktop = [Environment]::GetFolderPath('Desktop')
-git clone https://github.com/iamthelara/automate-builder.git "$desktop\automate-builder"
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$desktop\automate-builder\scripts\Setup-AutomateWebBuilder.ps1"
+$repo = Join-Path $desktop 'automate-builder'
+
+git clone https://github.com/iamthelara/automate-builder.git $repo
+if ($LASTEXITCODE -ne 0) { throw 'Git clone failed. If the folder already exists, use the update command instead.' }
+
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Setup-AutomateWebBuilder.ps1" -OpenEditor
+if ($LASTEXITCODE -ne 0) { throw 'Setup failed. Review the output above.' }
 ```
 
-The script:
+The setup helper:
 
-1. Downloads upstream to `Desktop\AutomateWebBuilder` (or reuses that checkout).
-2. Checks out **tested commit `140979dca519196a8d04ced7dfa206d123aeb81d`** rather than silently following future upstream changes.
-3. Applies the Windows compatibility patch and the offline HTML repair **before `npm.cmd ci`**; either patch is skipped if already applied.
-4. Installs exact locked npm dependencies (including npm 12-approved esbuild install scripts).
-5. Regenerates the block index and statistics and runs `npm test`.
-6. Executes `npm run build:single` and validates the generated HTML and embedded JavaScript with Node.
+1. Clones or reuses the upstream application at `Desktop\AutomateWebBuilder`.
+2. Checks out pinned upstream commit `140979dca519196a8d04ced7dfa206d123aeb81d`.
+3. Applies both compatibility patches **before** `npm.cmd ci`, skipping patches that are already applied.
+4. Installs locked dependencies, regenerates the block index and statistics, and runs upstream tests.
+5. Builds the self-contained HTML, validates its embedded JavaScript, and opens it in the default browser.
 
-**Important:** The script refuses to overwrite an unrelated directory or switch a dirty Git checkout to another commit. A previously recorded Windows run reported **103 passed, 8 skipped**; check the [Windows CI workflow](../.github/workflows/windows-ci.yml) or your new installation logs for current results. Rerunning the installer is supported; the patch is not duplicated.
+The expected directory layout is:
 
-For a custom upstream destination:
-
-```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$desktop\automate-builder\scripts\Setup-AutomateWebBuilder.ps1" -UpstreamDirectory "D:\Tools\AutomateWebBuilder"
+```text
+Desktop/
+├── automate-builder/
+│   ├── scripts/
+│   ├── patches/
+│   └── docs/
+└── AutomateWebBuilder/
+    ├── src/
+    ├── node_modules/
+    └── dist/
+        └── automate-web-builder.html
 ```
 
-For an existing local `Desktop\AutomateWebBuilder` checkout, you can reuse it without downloading a second copy. The script checks its origin and revision before applying changes.
+The installer refuses unrelated directories and refuses to switch a dirty upstream checkout to another revision. It does not force-reset your changes. If the tooling folder already exists, use procedure 2 instead of cloning again.
 
-### If your tooling repository has the OLD folder name
+### 2. Full update and rebuild
 
-The repository was renamed from `smartorganizer-flo-builder` to `automate-builder` on GitHub. If your **local** folder is still named `smartorganizer-flo-builder`, you do not need to delete or re-clone it:
+Use when this tooling repository has updates, dependencies need reinstalling, or you want to rerun the tests. This is also the normal recovery command for an incomplete installation. It assumes the tooling repository has already been cloned on its `main` branch.
 
 ```powershell
-$old = Join-Path ([Environment]::GetFolderPath('Desktop')) 'smartorganizer-flo-builder'
-git -C $old remote set-url origin https://github.com/iamthelara/automate-builder.git
-git -C $old pull --ff-only origin main
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$old\scripts\Setup-AutomateWebBuilder.ps1"
+$repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
+
+git -C $repo pull --ff-only origin main
+if ($LASTEXITCODE -ne 0) { throw 'GitHub update failed. Resolve local changes before retrying.' }
+
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Setup-AutomateWebBuilder.ps1" -OpenEditor
+if ($LASTEXITCODE -ne 0) { throw 'Setup failed. Review the output above.' }
 ```
 
-The folder name can remain unchanged, or you may rename it later after closing editors and shells.
+This pulls the latest tooling changes, reapplies the pinned patches if needed, runs `npm ci` and tests, rebuilds the offline editor and opens it. It does **not** upgrade the upstream application to an arbitrary latest commit. No separate repair command is necessary after successful setup.
 
-## 5. Start the live browser visual editor
+### 3. Repair or rebuild offline HTML
+
+Use when the upstream checkout and its dependencies are already installed, but the offline editor needs rebuilding or opens to a blank page.
 
 ```powershell
-Set-Location "$HOME\Desktop\AutomateWebBuilder"
+$repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
+
+git -C $repo pull --ff-only origin main
+if ($LASTEXITCODE -ne 0) { throw 'GitHub update failed. Resolve local changes before retrying.' }
+
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
+if ($LASTEXITCODE -ne 0) { throw 'Repair failed. Review the output above.' }
+```
+
+This is faster than a full setup: it updates the tooling, checks the offline patch, rebuilds and validates the HTML, then opens it. It does **not** reinstall dependencies, regenerate the block index, run the test suite, or apply the Windows compatibility patch. If dependencies are missing or the full setup was never completed, use procedure 2.
+
+The pinned upstream bundler originally expanded literal `$&` inside embedded JavaScript, producing invalid HTML. The repair helper uses forward/reverse Git patch checks and refuses partially patched source rather than duplicating callbacks.
+
+### 4. Open the editor
+
+**Offline (recommended for normal use):** open the existing HTML without rebuilding, reinstalling or starting a server.
+
+```powershell
+$builder = Join-Path ([Environment]::GetFolderPath('Desktop')) 'AutomateWebBuilder'
+Invoke-Item -LiteralPath (Join-Path $builder 'dist\automate-web-builder.html')
+```
+
+After the first successful build, the file can be opened directly in File Explorer as well. No Node.js process or internet connection is needed to open the existing standalone file.
+
+**Live development mode:** use this alternative when modifying the upstream editor source or when diagnosing a browser issue.
+
+```powershell
+$builder = Join-Path ([Environment]::GetFolderPath('Desktop')) 'AutomateWebBuilder'
+Set-Location -LiteralPath $builder
 npm.cmd run dev
 ```
 
-Open **http://localhost:5173/** in Firefox, Chrome, or Edge, or use the **Local** address actually printed by Vite if port 5173 is in use. Keep that PowerShell terminal open. **Ctrl+C** stops the local server.
+Open the Local URL printed by Vite (normally http://localhost:5173/). Keep the terminal open; press Ctrl+C to stop the server. There is no need to run the offline command as well.
 
-This is a local development server only; your FLO files are processed in the browser.
+### Optional: custom upstream location
 
-### Offline single-file visual editor — no server needed
-
-```powershell
-Set-Location "$HOME\Desktop\AutomateWebBuilder"
-npm.cmd run build:single
-Invoke-Item ".\dist\automate-web-builder.html"
-```
-
-The automated installer applies the offline bundler fix before this command. **Manual builders must apply both patches first**; see [BUILDING.md](../BUILDING.md). This produces `dist/automate-web-builder.html`, which includes the editor in one HTML document. **After building it, you can open it again later without running Node or Vite.** If the single HTML file fails, run the live dev server and check your browser console.
-
-To rebuild the static-site version for web hosting (not needed for offline use):
+If you install the upstream application outside the Desktop, supply the same `-UpstreamDirectory` to setup and repair, and adjust the open commands to match. For example, after cloning the tooling repository:
 
 ```powershell
-npm.cmd run build
+$repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Setup-AutomateWebBuilder.ps1" -UpstreamDirectory "D:\Tools\AutomateWebBuilder" -OpenEditor
 ```
 
-## 6. Use the flowchart editor
+### Existing installations with the old tooling folder name
+
+If your local folder is still `smartorganizer-flo-builder`, there is no requirement to delete it. Back up local changes, close editors and shells using the folder, and rename it to `automate-builder` if desired. Do not rename over an existing folder. Update the remote URL once if it still points to the old repository name:
+
+```powershell
+$repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
+git -C $repo remote set-url origin https://github.com/iamthelara/automate-builder.git
+if ($LASTEXITCODE -ne 0) { throw 'Remote update failed.' }
+```
+
+If retaining the old folder name, substitute it for `automate-builder` in the tooling paths above. The upstream folder remains `AutomateWebBuilder`.
+
+## Use the flowchart editor
 
 1. **Import:** Open the visual editor and choose to open a native `.flo` file, e.g. `SmartOrganizer-v3.7.9.flo`.
 2. **Navigate:** Scroll to zoom; drag the blank canvas to pan; use the fit-to-screen button to see the whole flow.
@@ -127,7 +178,7 @@ npm.cmd run build
 
 **Protect your original file.** The editor has no general undo; reopen the original if a change went wrong. A native FLO round trip can preserve the full object graph; **JSON export/import is not a lossless substitute** for editing complex expressions.
 
-## 7. Native FLO inspection and development CLI
+## Native FLO inspection and development CLI
 
 Run commands from `Desktop\AutomateWebBuilder`:
 
@@ -146,21 +197,22 @@ npm.cmd run lint -- "$HOME\Downloads\SmartOrganizer-v3.7.9.flo"
 
 **Static parsing, lint and SHA-256 are not proof that a flow will work on Android.** Test with disposable files, verify dialogs and exclusions, and review the destination/Undo journal before moving important files.
 
-## 8. Optional: real Automate block icons
+## Optional: real Automate block icons
 
 The upstream project does not redistribute the LlamaLab icon font. Without it the editor draws block-name initials; the canvas still functions.
 
 If you personally have an authorized copy of the Automate APK, you may extract its icon assets locally:
 
 ```powershell
-Set-Location "$HOME\Desktop\AutomateWebBuilder"
+$builder = Join-Path ([Environment]::GetFolderPath('Desktop')) 'AutomateWebBuilder'
+Set-Location -LiteralPath $builder
 node scripts/extract-apk-assets.mjs "C:\Path\To\Your\Automate.apk"
-npm.cmd run build:single
+if ($LASTEXITCODE -ne 0) { throw 'Asset extraction failed.' }
 ```
 
-Do **not** commit or redistribute the extracted font/APK in the GitHub repositories.
+After extracting the assets, use procedure 3 to rebuild and validate the offline HTML. Do **not** commit or redistribute the extracted font/APK in the GitHub repositories.
 
-## 9. Troubleshooting
+## Troubleshooting
 
 | Symptom | What to do |
 | --- | --- |
@@ -170,8 +222,8 @@ Do **not** commit or redistribute the extracted font/APK in the GitHub repositor
 | Existing upstream folder contains uncommitted changes | Keep a backup; the setup script intentionally will not discard them during checkout. |
 | `npm test` reports stale `docs/STATS.md` | Run `npm.cmd run docs:stats` then `npm.cmd test`. |
 | Browser says localhost refused connection | Start `npm.cmd run dev` and open the actual URL printed by Vite. |
-| `dist` has no single HTML | Run the repair helper from the tooling repository; it rebuilds and validates the HTML. |
-| Repeated setup causes a blank page | Update this repository to the latest `main`; the patched repair helper checks Git patch state before changing source. |
+| `dist` has no single HTML | Use [procedure 3](#3-repair-or-rebuild-offline-html) if setup completed; otherwise use [procedure 2](#2-full-update-and-rebuild). |
+| Repeated setup causes a blank page | Use [procedure 3](#3-repair-or-rebuild-offline-html); the helper checks Git patch state before changing source. |
 | Icons appear as initials | Optional font not installed; this is normal. |
 | Imported FLO shows parsing error | Save original, verify version/tool compatibility and run `npm.cmd run lint -- PATH`; do not resave if the editor refuses a safe round trip. |
 | An Android flow fails despite a valid FLO | Static verification cannot replace real Android tests, especially storage permissions and dialogs. |
@@ -181,20 +233,6 @@ Do **not** commit or redistribute the extracted font/APK in the GitHub repositor
 The browser editor, codec, block schema, and React/Vite frontend are created by **[SMUsamaShah](https://github.com/SMUsamaShah)**. This repository provides Windows compatibility tooling and setup guidance; it is **not** a fork or a redistribution of the full upstream application. Upstream code is MIT licensed. Automate and its icons belong to LlamaLab.
 
 
-## Fix: offline HTML opens to a blank white page
+## Windows CI and repeat-install checks
 
-A previously generated ~633 KB `automate-web-builder.html` can contain broken JavaScript despite 103 upstream tests passing. The root cause is the pinned upstream build script `scripts/build-singlefile.mjs`: it embeds the minified JS as a replacement string, accidentally expanding literal `$&` into `</body>` and corrupting React code.
-
-Update this Windows tooling repository and rebuild with the included repair helper:
-
-```powershell
-$repo = "$HOME\Desktop\smartorganizer-flo-builder"
-git -C $repo pull --ff-only origin main
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
-```
-
-If you renamed the local tools folder, set `$repo` to `$HOME\Desktop\automate-builder` instead. The helper backs up the original build tool if needed, checks the committed two-line patch through Git, applies it only if absent, rebuilds the single HTML file, checks its body delimiters, and syntax-checks its inline JavaScript using Node. It refuses partially patched source rather than generating doubled callbacks. Future runs of `Setup-AutomateWebBuilder.ps1` also apply this fix automatically. The live editor (`npm.cmd run dev`) bypasses this packaging problem.
-
-## 10. Windows CI and repeat-install checks
-
-The [Windows CI workflow](../.github/workflows/windows-ci.yml) exercises the setup on Node.js 24 and 26, builds the standalone HTML, runs the upstream tests, and repeats installation to catch non-idempotent repairs. Windows CI does not verify browser interactions or execution of `.flo` files on Android.
+[Windows CI run #1](https://github.com/iamthelara/automate-builder/actions/runs/49237359705) passed both Node.js 24 and Node.js 26/npm 12 jobs, including fresh setup, upstream tests, offline HTML validation and repeated repair/setup. [See the latest workflow runs](https://github.com/iamthelara/automate-builder/actions/workflows/windows-ci.yml) for current status. GitHub-hosted Windows runner checks are not separate Windows 10/11 desktop browser tests and do not verify execution of flows on Android.

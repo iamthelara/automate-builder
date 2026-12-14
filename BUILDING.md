@@ -6,36 +6,18 @@
 
 This repository contains **Windows compatibility tooling only**. The actual browser flowchart editor, native `.flo` codec and CLI are maintained by [SMUsamaShah/AutomateWebBuilder](https://github.com/SMUsamaShah/AutomateWebBuilder).
 
-## Quick setup (PowerShell 7)
+## Normal installation and maintenance
 
-Install **Git for Windows** and **Node.js with npm** first. Then:
-
-```powershell
-$desktop = [Environment]::GetFolderPath('Desktop')
-git clone https://github.com/iamthelara/automate-builder.git "$desktop\automate-builder"
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$desktop\automate-builder\scripts\Setup-AutomateWebBuilder.ps1"
-```
-
-If this repository is already cloned, skip `git clone` and run the setup script from your existing folder.
-
-The script checks out upstream commit `140979dca519196a8d04ced7dfa206d123aeb81d`, applies **both patches before** `npm ci`, regenerates docs, runs upstream tests, and produces and syntax-validates `Desktop\AutomateWebBuilder\dist\automate-web-builder.html`. It is safe to rerun without duplicating the offline HTML fix. It refuses destructive checkout or patch operations.
-
-### Start visual browser editor
-
-```powershell
-cd "$HOME\Desktop\AutomateWebBuilder"
-npm.cmd run dev
-```
-
-Open the Local URL shown by Vite (usually **http://localhost:5173/**). Or open the offline build from **`dist\automate-web-builder.html`** directly, without a server.
+Use the [complete Windows installation guide](docs/WINDOWS-SETUP-VISUAL-EDITOR.md) for fresh installation, full updates, repair-only builds and opening the editor. The automated installer is recommended; do not run the manual sequence below in addition to a successful automated setup.
 
 ### Manual reproducibility commands
 
-For a new upstream checkout, run these commands after cloning this **tooling** repository into Desktop\automate-builder:
+For a new upstream checkout only, run these commands after cloning this **tooling** repository into `Desktop\automate-builder`. Stop if any command fails. This is an advanced alternative to the automated installer, not a second required installation.
 
 ```powershell
-$upstream = "$HOME\Desktop\AutomateWebBuilder"
-$tools = "$HOME\Desktop\automate-builder"  # Or Desktop\smartorganizer-flo-builder
+$desktop = [Environment]::GetFolderPath('Desktop')
+$upstream = Join-Path $desktop 'AutomateWebBuilder'
+$tools = Join-Path $desktop 'automate-builder'
 git clone https://github.com/SMUsamaShah/AutomateWebBuilder.git $upstream
 git -C $upstream checkout --detach 140979dca519196a8d04ced7dfa206d123aeb81d
 # Apply the npm approval configuration and Windows test fix BEFORE installing.
@@ -56,14 +38,7 @@ SmartOrganizer source code and native flow releases are separate: [iamthelara/sm
 
 ## Repair a blank offline editor
 
-The original pinned upstream single-file HTML packager expands `$&` inside minified JavaScript, generating invalid `</body>` fragments. The setup script now automatically runs `scripts/Repair-AutomateWebBuilder-VisualEditor.ps1` before opening the offline editor. The helper uses Git's reverse/forward patch checks, so it cannot add duplicate `() =>` callbacks. It runs `node --check` on the generated JavaScript.
-
-For a previously built blank HTML:
-
-```powershell
-$tools = "$HOME\Desktop\automate-builder"  # Or the older smartorganizer-flo-builder folder
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$tools\scripts\Repair-AutomateWebBuilder-VisualEditor.ps1" -OpenEditor
-```
+See [procedure 3 in the installation guide](docs/WINDOWS-SETUP-VISUAL-EDITOR.md#3-repair-or-rebuild-offline-html). The repair helper uses forward/reverse Git patch checks and validates the generated JavaScript with Node. If dependencies are missing, use the full update and rebuild procedure instead.
 
 ## Automated Windows verification
 
