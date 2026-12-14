@@ -55,7 +55,9 @@ if (Test-Path -LiteralPath $upstreamDir) {
 } else {
     $parent = Split-Path -Parent $upstreamDir
     New-Item -ItemType Directory -Force -Path $parent | Out-Null
-    Invoke-Checked 'git' @('clone','--no-checkout',$upstreamUrl,$upstreamDir)
+    # A normal clone is intentional: --no-checkout would make a fresh worktree
+    # appear to have deleted files, tripping the non-destructive dirty-tree check.
+    Invoke-Checked 'git' @('clone',$upstreamUrl,$upstreamDir)
 }
 
 $head = (& git -C $upstreamDir rev-parse HEAD).Trim()
