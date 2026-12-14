@@ -71,3 +71,5 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Repair-AutomateWebB
 ```
 
 Use `$HOME\Desktop\automate-builder` instead if that is your local tooling folder. This helper rebuilds the offline HTML and validates its embedded JavaScript. The local Vite editor (`npm.cmd run dev`) is unaffected.
+
+- [`patches/automatewebbuilder-offline-html-replacement-fix.patch`](patches/automatewebbuilder-offline-html-replacement-fix.patch) — portable two-line patch fixing the blank offline browser editor; setup also repairs it automatically.
