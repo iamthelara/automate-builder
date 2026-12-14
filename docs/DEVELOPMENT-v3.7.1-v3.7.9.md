@@ -16,8 +16,9 @@
 
 ## Files
 
-- `development/v3.7.x/*.ts`: original patch sources from recorded development packages.
-- `development/v3.7.x/*.ps1`: original PowerShell launchers, including superseded v3.7.8 and fixed v3.7.8 variants.
+- `development/v3.7.x/*.ts`: published development patch sources for v3.7.5–v3.7.9.
+- `development/v3.7.x/*.ps1`: matching self-contained PowerShell launchers, including the superseded and corrected v3.7.8 variants.
+- v3.7.1–v3.7.4 are documented milestones; their older source archives are **not yet committed to GitHub**. They are retained in the prepared local upload package.
 - Some historical launchers embed the corresponding TypeScript and others expect a specific file beside the launcher. Read the script comments before running.
 - Build inputs are native `.flo` files of the expected version; the builder repository does **not** redistribute the original AutomateWebBuilder source.
 - `smartorganizer-automate` remains unchanged at stable v3.7.0.
