@@ -25,7 +25,7 @@ function Update-DocumentTitle {
     $redoItem.Enabled = $script:redo.Count -gt 0
     $editable = [bool]($script:current -and !$script:data.aheadOfBuild)
     foreach($item in @($addItem,$editItem,$deleteItem,$connectItem,$disconnectItem)) { $item.Enabled=$editable }
-    foreach($item in @($saveItem,$saveAsItem,$backupItem,$validateItem)) { $item.Enabled=[bool]$script:current }
+    foreach($item in @($saveItem,$saveAsItem,$backupItem,$validateItem,$saveButton,$saveAsButton,$export)) { $item.Enabled=[bool]$script:current }
 }
 function Save-Document([switch]$As) {
     if(!$script:current){return $false}

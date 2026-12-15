@@ -41,8 +41,13 @@ $form.Width = 1200; $form.Height = 850
 $form.StartPosition = 'CenterScreen'
 $bar = [Windows.Forms.FlowLayoutPanel]::new()
 $bar.Dock = 'Top'; $bar.Height = 42; $bar.WrapContents = $false
+$newFlow = [Windows.Forms.Button]::new(); $newFlow.Text = 'New FLO'; $newFlow.AutoSize = $true
 $open = [Windows.Forms.Button]::new(); $open.Text = 'Open FLO'; $open.AutoSize = $true
-$search = [Windows.Forms.TextBox]::new(); $search.Width = 300; $search.PlaceholderText = 'Search ID, block, arguments'
+$importJson = [Windows.Forms.Button]::new(); $importJson.Text = 'Import JSON'; $importJson.AutoSize = $true
+$saveButton = [Windows.Forms.Button]::new(); $saveButton.Text = 'Save'; $saveButton.AutoSize = $true
+$saveAsButton = [Windows.Forms.Button]::new(); $saveAsButton.Text = 'Save As'; $saveAsButton.AutoSize = $true
+$saveButton.Enabled = $false; $saveAsButton.Enabled = $false
+$search = [Windows.Forms.TextBox]::new(); $search.Width = 210; $search.PlaceholderText = 'Search ID, block, arguments'
 $minus = [Windows.Forms.Button]::new(); $minus.Text = '-'; $minus.Width = 40
 $plus = [Windows.Forms.Button]::new(); $plus.Text = '+'; $plus.Width = 40
 $fit = [Windows.Forms.Button]::new(); $fit.Text = 'Fit'; $fit.Width = 55
@@ -50,7 +55,10 @@ $export = [Windows.Forms.Button]::new(); $export.Text = 'Export JSON'; $export.A
 $status = [Windows.Forms.Label]::new(); $status.AutoSize = $true; $status.Padding = [Windows.Forms.Padding]::new(6,8,0,0)
 $reset = [Windows.Forms.Button]::new(); $reset.Text = '100%'; $reset.AutoSize = $true
 $theme = [Windows.Forms.Button]::new(); $theme.Text = 'Dark'; $theme.AutoSize = $true
-$bar.Controls.AddRange(@($open,$search,$minus,$plus,$fit,$reset,$theme,$export,$status))
+$bar.Controls.AddRange(@($newFlow,$open,$importJson,$saveButton,$saveAsButton,$export,$search,$minus,$plus,$fit,$reset,$theme))
+$bar.WrapContents = $true; $bar.AutoSize = $true; $bar.AutoSizeMode = 'GrowAndShrink'
+$status.Dock = 'Bottom'; $status.AutoSize = $false; $status.Height = 27
+$status.Text = 'Create a new FLO, open a FLO or import JSON.'
 $split = [Windows.Forms.SplitContainer]::new(); $split.Dock = 'Fill'; $split.Width = 1160; $split.SplitterDistance = 370
 $left = [Windows.Forms.SplitContainer]::new(); $left.Dock = 'Fill'; $left.Orientation = 'Horizontal'; $left.Height = 750; $left.SplitterDistance = 390
 $list = [Windows.Forms.ListView]::new(); $list.Dock = 'Fill'; $list.View = 'Details'; $list.FullRowSelect = $true; $list.MultiSelect = $false; $list.HideSelection = $false
@@ -60,7 +68,7 @@ $left.Panel1.Controls.Add($list); $left.Panel2.Controls.Add($detail); $split.Pan
 $scroll = [Windows.Forms.Panel]::new(); $scroll.Dock = 'Fill'; $scroll.AutoScroll = $false
 $canvas = [Windows.Forms.Panel]::new(); $canvas.BackColor = [Drawing.Color]::FromArgb(250,249,251); $canvas.Dock = 'Fill'; $canvas.TabStop = $true
 $prop = [Windows.Forms.Control].GetProperty('DoubleBuffered',[Reflection.BindingFlags]'Instance,NonPublic'); $prop.SetValue($canvas,$true)
-$scroll.Controls.Add($canvas); $split.Panel2.Controls.Add($scroll); $form.Controls.Add($split); $form.Controls.Add($bar)
+$scroll.Controls.Add($canvas); $split.Panel2.Controls.Add($scroll); $form.Controls.Add($split); $form.Controls.Add($status); $form.Controls.Add($bar)
 function Refresh-List {
     $list.BeginUpdate()
     try {
@@ -319,7 +327,11 @@ $canvas.add_MouseWheel({param($sender,$e) Zoom-At ($script:zoom*[Math]::Pow(1.2,
 $canvas.add_Resize({if($script:fitMode){Fit-Graph}else{$canvas.Invalidate()}})
 $list.add_SelectedIndexChanged({ if($list.SelectedItems.Count){ $id = [string]$list.SelectedItems[0].Tag; Show-Block $id; Center-Block $id } })
 $search.add_TextChanged({Refresh-List})
+$newFlow.add_Click({Open-Document '' 'new'})
 $open.add_Click({Choose-File 'open'})
+$importJson.add_Click({Choose-File 'import'})
+$saveButton.add_Click({[void](Save-Document)})
+$saveAsButton.add_Click({[void](Save-Document -As)})
 $plus.add_Click({Zoom-At ($script:zoom*1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
 $minus.add_Click({Zoom-At ($script:zoom/1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
 $fit.add_Click({Fit-Graph})
