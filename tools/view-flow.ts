@@ -4,6 +4,7 @@ import { toModel, validateModel } from '../src/flo/model';
 import { toJsonFlow } from '../src/flo/json';
 import { describeBlock, hasInputPort, outputPorts } from '../src/flo/blocks';
 import { lintFlow } from '../src/flo/lint';
+import { routeConnections } from '../src/flo/view-layout';
 
 const [input, output] = process.argv.slice(2);
 if (!input) { console.error('Usage: npm run view -- file.flo [report.json]'); process.exit(2); }
@@ -12,8 +13,8 @@ try {
   if (output && !output.toLowerCase().endsWith('.json')) throw new Error('Output must be a JSON file');
   const model = toModel(new Uint8Array(readFileSync(input)));
   const projection = toJsonFlow(model);
-  const result = { ...projection, connections: model.connections,
-    blocks: projection.blocks.map((b,i) => ({...b, description: describeBlock(model.blocks[i].raw, model.blocks[i].entry), inputPort: hasInputPort(b.typeId), ports: outputPorts(b.typeId)})),
+  const result = { ...projection, connections: model.connections, routes: routeConnections(model),
+    blocks: projection.blocks.map((b,i) => ({...b, description: describeBlock(model.blocks[i].raw, model.blocks[i].entry), iconCode: model.blocks[i].entry?.icon ?? null, inputPort: hasInputPort(b.typeId), ports: outputPorts(b.typeId)})),
     structural: validateModel(model), findings: lintFlow(model), aheadOfBuild: model.aheadOfBuild ?? null };
   const serialized = JSON.stringify(result, null, 2);
   if (output) writeFileSync(output, serialized, {encoding:'utf8',flag:'wx'});
