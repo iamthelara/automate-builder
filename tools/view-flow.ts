@@ -5,6 +5,7 @@ import { toJsonFlow } from '../src/flo/json';
 import { describeBlock, hasInputPort, outputPorts } from '../src/flo/blocks';
 import { lintFlow } from '../src/flo/lint';
 import { fieldRows } from '../src/flo/editor';
+import { diagnoseFlow } from '../src/flo/diagnostics';
 import { routeConnections } from '../src/flo/view-layout';
 
 const [input, output] = process.argv.slice(2);
@@ -16,7 +17,7 @@ try {
   const projection = toJsonFlow(model);
   const result = { ...projection, connections: model.connections, routes: routeConnections(model),
     blocks: projection.blocks.map((b,i) => ({...b, args: Object.fromEntries(fieldRows(model.blocks[i],model.version).filter(f=>f.editable && f.value!==null).map(f=>[f.name,f.value])), description: describeBlock(model.blocks[i].raw, model.blocks[i].entry), fields: fieldRows(model.blocks[i],model.version), iconCode: model.blocks[i].entry?.icon ?? null, inputPort: hasInputPort(b.typeId), ports: outputPorts(b.typeId)})),
-    structural: validateModel(model), findings: lintFlow(model), aheadOfBuild: model.aheadOfBuild ?? null };
+    structural: validateModel(model), findings: lintFlow(model), diagnostics: diagnoseFlow(model), aheadOfBuild: model.aheadOfBuild ?? null };
   const serialized = JSON.stringify(result, null, 2);
   if (output) writeFileSync(output, serialized, {encoding:'utf8',flag:'wx'});
   else process.stdout.write(serialized + '\n');

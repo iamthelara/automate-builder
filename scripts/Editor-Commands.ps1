@@ -11,8 +11,9 @@ $script:armed = $null
 $script:moveBlock = $null
 
 function New-WorkPath([string]$extension='flo') { Join-Path $script:work ([Guid]::NewGuid().ToString('N')+'.'+$extension) }
-function Show-EditorError([string]$message) { [void][Windows.Forms.MessageBox]::Show($form,$message,'Automate Builder','OK','Error') }
+function Show-EditorError([string]$message) { Add-DebugEntry 'Error' $message; [void][Windows.Forms.MessageBox]::Show($form,$message,'Automate Builder','OK','Error') }
 function Call-Editor([string[]]$arguments) {
+    Add-DebugEntry 'Info' "Editor operation: $($arguments[0])"
     $lines = & node $tsx (Join-Path $root 'tools\edit-flow.ts') @arguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw (($lines | ForEach-Object { [string]$_ }) -join [Environment]::NewLine) }
     return (($lines | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
@@ -46,6 +47,7 @@ function Save-Document([switch]$As) {
             }else{[IO.File]::Move($temp,$dest)}
         }finally{if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
         $script:source=$dest;$script:saved=$script:current;Update-DocumentTitle
+        Add-DebugEntry 'Info' "Saved native FLO: $([IO.Path]::GetFileName($dest))"
         return $true
     }catch{Show-EditorError $_.Exception.Message;return $false}
 }
@@ -238,7 +240,7 @@ $connectItem=Menu-Item $editMenu 'Connect selected output...' '' {Connection-Dia
 $disconnectItem=Menu-Item $editMenu 'Disconnect selected output...' '' {Connection-Dialog -Remove}
 $form.MainMenuStrip=$menu;$form.Controls.Add($menu);$menu.BringToFront()
 $list.add_DoubleClick({if($script:current -and !$script:data.aheadOfBuild){Edit-BlockDialog}})
-$canvas.add_DoubleClick({if($script:current -and !$script:data.aheadOfBuild){Edit-BlockDialog}})
+$canvas.add_DoubleClick({if(!$script:panMode -and $script:current -and !$script:data.aheadOfBuild){Edit-BlockDialog}})
 $form.add_FormClosing({param($s,$e) if(!(Confirm-Discard)){$e.Cancel=$true}})
 $form.add_FormClosed({if(Test-Path -LiteralPath $script:work){Remove-Item -LiteralPath $script:work -Recurse -Force -ErrorAction SilentlyContinue}})
 Update-DocumentTitle

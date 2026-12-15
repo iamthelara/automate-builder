@@ -23,6 +23,8 @@ $script:panX = 0.0
 $script:panY = 0.0
 $script:bounds = [Drawing.RectangleF]::Empty
 $script:drag = $false
+$script:panMode = $false
+$script:gesturePan = $false
 $script:moved = $false
 $script:lastMouse = [Drawing.Point]::Empty
 $script:downMouse = [Drawing.Point]::Empty
@@ -55,7 +57,9 @@ $export = [Windows.Forms.Button]::new(); $export.Text = 'Export JSON'; $export.A
 $status = [Windows.Forms.Label]::new(); $status.AutoSize = $true; $status.Padding = [Windows.Forms.Padding]::new(6,8,0,0)
 $reset = [Windows.Forms.Button]::new(); $reset.Text = '100%'; $reset.AutoSize = $true
 $theme = [Windows.Forms.Button]::new(); $theme.Text = 'Dark'; $theme.AutoSize = $true
-$bar.Controls.AddRange(@($newFlow,$open,$importJson,$saveButton,$saveAsButton,$export,$search,$minus,$plus,$fit,$reset,$theme))
+$hand = [Windows.Forms.CheckBox]::new(); $hand.Appearance = 'Button'; $hand.Text = 'Hand / Pan'; $hand.AutoSize = $true
+$problemsButton = [Windows.Forms.Button]::new(); $problemsButton.Text = 'Problems'; $problemsButton.AutoSize = $true
+$bar.Controls.AddRange(@($newFlow,$open,$importJson,$saveButton,$saveAsButton,$export,$search,$hand,$minus,$plus,$fit,$reset,$theme,$problemsButton))
 $bar.WrapContents = $true; $bar.AutoSize = $true; $bar.AutoSizeMode = 'GrowAndShrink'
 $status.Dock = 'Bottom'; $status.AutoSize = $false; $status.Height = 27
 $status.Text = 'Create a new FLO, open a FLO or import JSON.'
@@ -68,7 +72,9 @@ $left.Panel1.Controls.Add($list); $left.Panel2.Controls.Add($detail); $split.Pan
 $scroll = [Windows.Forms.Panel]::new(); $scroll.Dock = 'Fill'; $scroll.AutoScroll = $false
 $canvas = [Windows.Forms.Panel]::new(); $canvas.BackColor = [Drawing.Color]::FromArgb(250,249,251); $canvas.Dock = 'Fill'; $canvas.TabStop = $true
 $prop = [Windows.Forms.Control].GetProperty('DoubleBuffered',[Reflection.BindingFlags]'Instance,NonPublic'); $prop.SetValue($canvas,$true)
-$scroll.Controls.Add($canvas); $split.Panel2.Controls.Add($scroll); $form.Controls.Add($split); $form.Controls.Add($status); $form.Controls.Add($bar)
+$scroll.Controls.Add($canvas)
+$problemsPanel = [Windows.Forms.Panel]::new(); $problemsPanel.Dock = 'Bottom'; $problemsPanel.Height = 200
+$split.Panel2.Controls.Add($scroll); $split.Panel2.Controls.Add($problemsPanel); $form.Controls.Add($split); $form.Controls.Add($status); $form.Controls.Add($bar)
 function Refresh-List {
     $list.BeginUpdate()
     try {
@@ -145,16 +151,17 @@ function Load-Flow([string]$path) {
     try {
         $temp = Join-Path ([IO.Path]::GetTempPath()) ("flo-view-" + [Guid]::NewGuid().ToString('N') + '.json')
         try {
-            & node $tsx (Join-Path $root 'tools\view-flow.ts') $path $temp
-            if ($LASTEXITCODE -ne 0) { throw 'Unable to decode this FLO. Check the console for details.' }
+            $decodeLog = & node $tsx (Join-Path $root 'tools\view-flow.ts') $path $temp 2>&1
+            if ($LASTEXITCODE -ne 0) { throw ('Unable to decode FLO: '+ (($decodeLog | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)) }
             $decoded = Get-Content -LiteralPath $temp -Raw -Encoding utf8 | ConvertFrom-Json -Depth 100
         } finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
         $script:data = $decoded; $script:byId = @{}; $script:selected = ''
         foreach ($b in $decoded.blocks) { $script:byId[[string]$b.id] = $b }
         $script:zoom = 1.0; $detail.Clear(); $search.Clear()
-        Refresh-List; Layout-Graph; Fit-Graph
+        Refresh-List; Layout-Graph; Refresh-Problems; Fit-Graph
+        Add-DebugEntry 'Info' "Decoded $($decoded.blocks.Count) blocks and $($decoded.connections.Count) connections; format v$($decoded.version)."
         return $true
-    } catch { [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Open failed'); return $false }
+    } catch { Show-EditorError $_.Exception.Message; return $false }
     finally { $form.UseWaitCursor = $false }
 }
 function Draw-Port($g,[double]$x,[double]$y,[string]$label,[string]$color,$font,$format) {
@@ -254,6 +261,12 @@ $canvas.add_Paint({
             $brush = if ([string]$b.id -eq $script:selected) { [Drawing.Brushes]::LightSkyBlue } else { $fill }
             $card = Rounded-Card $r 6
             try { $g.FillPath($brush,$card) } finally { $card.Dispose() }
+            if($script:issueById.ContainsKey([string]$b.id)){
+                $issue=$script:issueById[[string]$b.id]
+                $dot=if($issue -eq 'error'){[Drawing.Brushes]::Crimson}else{[Drawing.Brushes]::DarkOrange}
+                $size=[single][Math]::Max(9,3/$z)
+                $g.FillEllipse($dot,[single]($r.Right-$size-3),[single]($r.Top+3),$size,$size)
+            }
             if ($z -ge 0.38) {
                 $g.DrawString([string]$b.id,$small,$muted,$r.X+4,$r.Y+4)
                 $title = [string]($b.title ?? $b.type)
@@ -276,9 +289,12 @@ $canvas.add_Paint({
 })
 $canvas.add_MouseDown({
     param($sender,$e)
-    $canvas.Focus()
+    if($e.Button -ne 'Left' -and $e.Button -ne 'Middle'){return}
+    [void]$canvas.Focus()
+    $script:gesturePan = $script:panMode -or $e.Button -eq 'Middle'
     $script:moveBlock = $null
-    if($script:current -and !$script:data.aheadOfBuild -and ([Windows.Forms.Control]::ModifierKeys -band [Windows.Forms.Keys]::Shift)){
+    if($script:gesturePan){$canvas.Cursor=[Windows.Forms.Cursors]::Hand}
+    if(!$script:gesturePan -and $script:current -and !$script:data.aheadOfBuild -and ([Windows.Forms.Control]::ModifierKeys -band [Windows.Forms.Keys]::Shift)){
         $wx=[single](($e.X-$script:panX)/$script:zoom);$wy=[single](($e.Y-$script:panY)/$script:zoom)
         foreach($id in $script:rects.Keys){if($script:rects[$id].Contains($wx,$wy)){$script:moveBlock=[string]$id;break}}
     }
@@ -289,6 +305,7 @@ $canvas.add_MouseMove({
     if (!$script:drag) { return }
     if ([Math]::Abs($e.X-$script:downMouse.X)+[Math]::Abs($e.Y-$script:downMouse.Y) -gt 3) { $script:moved = $true }
     if ($script:moved -and !$script:moveBlock) {
+        $canvas.Cursor = [Windows.Forms.Cursors]::Hand
         $script:panX += $e.X-$script:lastMouse.X; $script:panY += $e.Y-$script:lastMouse.Y
         $script:fitMode = $false; $canvas.Invalidate()
     }
@@ -296,7 +313,10 @@ $canvas.add_MouseMove({
 })
 $canvas.add_MouseUp({
     param($sender,$e)
+    if(!$script:drag){return}
     $script:drag = $false; $canvas.Capture = $false
+    if($script:gesturePan){$script:gesturePan=$false;Update-PanCursor;return}
+    Update-PanCursor
     if ($script:moved) {
         if($script:moveBlock -and $script:byId.ContainsKey($script:moveBlock)){
             $b=$script:byId[$script:moveBlock]
@@ -347,7 +367,19 @@ $export.add_Click({
     $d=[Windows.Forms.SaveFileDialog]::new(); $d.Filter='JSON (*.json)|*.json'; $d.DefaultExt='json'; $d.AddExtension=$true
     try {if($d.ShowDialog($form) -eq 'OK'){ $script:data | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $d.FileName -Encoding utf8 }} finally {$d.Dispose()}
 })
+. (Join-Path $PSScriptRoot 'Diagnostics-Panel.ps1')
 . (Join-Path $PSScriptRoot 'Editor-Commands.ps1')
+$hand.add_CheckedChanged({
+    $script:panMode=$hand.Checked
+    if($script:panMode){$script:armed=$null}
+    Update-PanCursor
+})
+$canvas.add_MouseEnter({Update-PanCursor})
+$canvas.add_MouseCaptureChanged({
+    if(!$canvas.Capture -and $script:drag){$script:drag=$false;$script:gesturePan=$false;$script:moveBlock=$null;Update-PanCursor}
+})
+$problemsButton.add_Click({$problemsPanel.Visible=!$problemsPanel.Visible})
+
 if ($Flow) { $form.add_Shown({Open-Document $Flow 'open'}) }
 [void]$form.ShowDialog()
 $form.Dispose()
