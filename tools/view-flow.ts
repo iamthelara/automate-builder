@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { toModel, validateModel } from '../src/flo/model';
 import { toJsonFlow } from '../src/flo/json';
-import { describeBlock } from '../src/flo/blocks';
+import { describeBlock, hasInputPort, outputPorts } from '../src/flo/blocks';
 import { lintFlow } from '../src/flo/lint';
 
 const [input, output] = process.argv.slice(2);
@@ -13,7 +13,7 @@ try {
   const model = toModel(new Uint8Array(readFileSync(input)));
   const projection = toJsonFlow(model);
   const result = { ...projection, connections: model.connections,
-    blocks: projection.blocks.map((b,i) => ({...b, description: describeBlock(model.blocks[i].raw, model.blocks[i].entry)})),
+    blocks: projection.blocks.map((b,i) => ({...b, description: describeBlock(model.blocks[i].raw, model.blocks[i].entry), inputPort: hasInputPort(b.typeId), ports: outputPorts(b.typeId)})),
     structural: validateModel(model), findings: lintFlow(model), aheadOfBuild: model.aheadOfBuild ?? null };
   const serialized = JSON.stringify(result, null, 2);
   if (output) writeFileSync(output, serialized, {encoding:'utf8',flag:'wx'});

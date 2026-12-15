@@ -19,8 +19,14 @@ $script:data = $null
 $script:byId = @{}
 $script:rects = @{}
 $script:zoom = 1.0
-$script:originX = 0
-$script:originY = 0
+$script:panX = 0.0
+$script:panY = 0.0
+$script:bounds = [Drawing.RectangleF]::Empty
+$script:drag = $false
+$script:moved = $false
+$script:lastMouse = [Drawing.Point]::Empty
+$script:downMouse = [Drawing.Point]::Empty
+$script:fitMode = $true
 $script:selected = ''
 $form = [Windows.Forms.Form]::new()
 $form.Text = 'Automate Builder — Local FLO Viewer'
@@ -35,15 +41,17 @@ $plus = [Windows.Forms.Button]::new(); $plus.Text = '+'; $plus.Width = 40
 $fit = [Windows.Forms.Button]::new(); $fit.Text = 'Fit'; $fit.Width = 55
 $export = [Windows.Forms.Button]::new(); $export.Text = 'Export JSON'; $export.AutoSize = $true
 $status = [Windows.Forms.Label]::new(); $status.AutoSize = $true; $status.Padding = [Windows.Forms.Padding]::new(6,8,0,0)
-$bar.Controls.AddRange(@($open,$search,$minus,$plus,$fit,$export,$status))
+$reset = [Windows.Forms.Button]::new(); $reset.Text = '100%'; $reset.AutoSize = $true
+$bar.Controls.AddRange(@($open,$search,$minus,$plus,$fit,$reset,$export,$status))
 $split = [Windows.Forms.SplitContainer]::new(); $split.Dock = 'Fill'; $split.Width = 1160; $split.SplitterDistance = 370
 $left = [Windows.Forms.SplitContainer]::new(); $left.Dock = 'Fill'; $left.Orientation = 'Horizontal'; $left.Height = 750; $left.SplitterDistance = 390
 $list = [Windows.Forms.ListView]::new(); $list.Dock = 'Fill'; $list.View = 'Details'; $list.FullRowSelect = $true; $list.MultiSelect = $false; $list.HideSelection = $false
 [void]$list.Columns.Add('ID',70); [void]$list.Columns.Add('Block',270)
 $detail = [Windows.Forms.TextBox]::new(); $detail.Dock = 'Fill'; $detail.Multiline = $true; $detail.ReadOnly = $true; $detail.ScrollBars = 'Both'; $detail.WordWrap = $false; $detail.Font = [Drawing.Font]::new('Consolas',10)
 $left.Panel1.Controls.Add($list); $left.Panel2.Controls.Add($detail); $split.Panel1.Controls.Add($left)
-$scroll = [Windows.Forms.Panel]::new(); $scroll.Dock = 'Fill'; $scroll.AutoScroll = $true
-$canvas = [Windows.Forms.Panel]::new(); $canvas.BackColor = [Drawing.Color]::White; $canvas.Location = [Drawing.Point]::new(0,0)
+$scroll = [Windows.Forms.Panel]::new(); $scroll.Dock = 'Fill'; $scroll.AutoScroll = $false
+$canvas = [Windows.Forms.Panel]::new(); $canvas.BackColor = [Drawing.Color]::FromArgb(250,249,251); $canvas.Dock = 'Fill'; $canvas.TabStop = $true
+$prop = [Windows.Forms.Control].GetProperty('DoubleBuffered',[Reflection.BindingFlags]'Instance,NonPublic'); $prop.SetValue($canvas,$true)
 $scroll.Controls.Add($canvas); $split.Panel2.Controls.Add($scroll); $form.Controls.Add($split); $form.Controls.Add($bar)
 function Refresh-List {
     $list.BeginUpdate()
@@ -60,23 +68,49 @@ function Refresh-List {
         }
     } finally { $list.EndUpdate() }
 }
+function Update-Status {
+    if ($script:data) { $status.Text = "$($script:data.blocks.Count) blocks | $($script:data.connections.Count) edges | v$($script:data.version) | $([Math]::Round($script:zoom*100,1))%" }
+}
 function Layout-Graph {
     $script:rects = @{}
-    if (!$script:data -or !$script:data.blocks.Count) { $canvas.Size = [Drawing.Size]::new(600,400); return }
-    $xs = @($script:data.blocks | ForEach-Object { [double]$_.x }); $ys = @($script:data.blocks | ForEach-Object { [double]$_.y })
-    $script:originX = ($xs | Measure-Object -Minimum).Minimum; $script:originY = ($ys | Measure-Object -Minimum).Minimum
-    $z = $script:zoom
-    $maxX = 0; $maxY = 0
+    if (!$script:data -or !$script:data.blocks.Count) { $script:bounds = [Drawing.RectangleF]::Empty; return }
+    $minX = [double]::PositiveInfinity; $minY = $minX
+    $maxX = [double]::NegativeInfinity; $maxY = $maxX
     foreach ($b in $script:data.blocks) {
-        $x = [int](20 + ([double]$b.x - $script:originX)*48*$z)
-        $y = [int](20 + ([double]$b.y - $script:originY)*44*$z)
-        $w = [int](132*$z); $h = [int](38*$z)
-        $script:rects[[string]$b.id] = [Drawing.Rectangle]::new($x,$y,$w,$h)
-        $maxX = [Math]::Max($maxX,$x+$w+30); $maxY = [Math]::Max($maxY,$y+$h+30)
+        $x = [single]([double]$b.x*24); $y = [single]([double]$b.y*24)
+        $script:rects[[string]$b.id] = [Drawing.RectangleF]::new($x,$y,96,72)
+        $minX = [Math]::Min($minX,$x-12); $minY = [Math]::Min($minY,$y-12)
+        $maxX = [Math]::Max($maxX,$x+108); $maxY = [Math]::Max($maxY,$y+84)
     }
-    if ($maxX -gt 100000 -or $maxY -gt 100000) { throw 'Graph exceeds the viewer canvas limit. Use a smaller zoom or JSON export.' }
-    $canvas.Size = [Drawing.Size]::new([int][Math]::Max(600,$maxX),[int][Math]::Max(400,$maxY))
-    $canvas.Invalidate()
+    $script:bounds = [Drawing.RectangleF]::FromLTRB($minX,$minY,$maxX,$maxY)
+}
+function Fit-Graph {
+    if (!$script:data -or $script:bounds.IsEmpty) { return }
+    $w = [Math]::Max(1,$canvas.ClientSize.Width-32)
+    $h = [Math]::Max(1,$canvas.ClientSize.Height-32)
+    $b = $script:bounds
+    $script:zoom = [Math]::Min(3.0,[Math]::Min($w/$b.Width,$h/$b.Height))
+    $script:panX = ($canvas.ClientSize.Width-$b.Width*$script:zoom)/2-$b.X*$script:zoom
+    $script:panY = ($canvas.ClientSize.Height-$b.Height*$script:zoom)/2-$b.Y*$script:zoom
+    $script:fitMode = $true
+    Update-Status; $canvas.Invalidate()
+}
+function Zoom-At([double]$newZoom,[double]$x,[double]$y) {
+    $newZoom = [Math]::Max([Math]::Min(0.005,$script:zoom),[Math]::Min(5.0,$newZoom))
+    $wx = ($x-$script:panX)/$script:zoom; $wy = ($y-$script:panY)/$script:zoom
+    $script:zoom = $newZoom
+    $script:panX = $x-$wx*$newZoom; $script:panY = $y-$wy*$newZoom
+    $script:fitMode = $false
+    Update-Status; $canvas.Invalidate()
+}
+function Center-Block([string]$id) {
+    if (!$script:rects.ContainsKey($id)) { return }
+    $r = $script:rects[$id]
+    $script:zoom = [Math]::Max(1.0,$script:zoom)
+    $script:panX = $canvas.ClientSize.Width/2-($r.X+$r.Width/2)*$script:zoom
+    $script:panY = $canvas.ClientSize.Height/2-($r.Y+$r.Height/2)*$script:zoom
+    $script:fitMode = $false
+    Update-Status; $canvas.Invalidate()
 }
 function Show-Block([string]$id) {
     if (!$script:byId.ContainsKey($id)) { return }
@@ -98,54 +132,123 @@ function Load-Flow([string]$path) {
         $script:data = $decoded; $script:byId = @{}; $script:selected = ''
         foreach ($b in $decoded.blocks) { $script:byId[[string]$b.id] = $b }
         $script:zoom = 1.0; $detail.Clear(); $search.Clear()
-        Refresh-List; Layout-Graph
-        $status.Text = "$($decoded.blocks.Count) blocks | $($decoded.connections.Count) edges | v$($decoded.version)"
+        Refresh-List; Layout-Graph; Fit-Graph
         $form.Text = 'Automate Builder — ' + [IO.Path]::GetFileName($path)
     } catch { [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Open failed') }
     finally { $form.UseWaitCursor = $false }
+}
+function Draw-Port($g,[double]$x,[double]$y,[string]$label,[string]$color,$font,$format) {
+    $brush = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($color))
+    try {
+        $w = if ($label.Length -gt 2) { 26 } else { 22 }
+        $r = [Drawing.RectangleF]::new($x-$w/2,$y-6,$w,12)
+        $g.FillRectangle($brush,$r)
+        if ($script:zoom -ge 0.65) { $g.DrawString($label,$font,[Drawing.Brushes]::White,$r,$format) }
+    } finally { $brush.Dispose() }
 }
 $canvas.add_Paint({
     param($sender,$e)
     if (!$script:data) { return }
     $g = $e.Graphics; $g.SmoothingMode = 'AntiAlias'
-    $pen = [Drawing.Pen]::new([Drawing.Color]::SlateGray,1.5)
-    $arrow = [Drawing.Drawing2D.AdjustableArrowCap]::new(4,5)
-    $pen.CustomEndCap = $arrow
-    $font = [Drawing.Font]::new('Segoe UI',[single][Math]::Max(6,10*$script:zoom))
-    $edgeFont = [Drawing.Font]::new('Segoe UI',[single][Math]::Max(6,8*$script:zoom))
-    $format = [Drawing.StringFormat]::new(); $format.Trimming = 'EllipsisCharacter'; $format.FormatFlags = 'NoWrap'
+    $g.TextRenderingHint = 'AntiAliasGridFit'
+    $z = $script:zoom
+    $g.TranslateTransform([single]$script:panX,[single]$script:panY)
+    $g.ScaleTransform([single]$z,[single]$z)
+    $leftX = -$script:panX/$z; $topY = -$script:panY/$z
+    $rightX = ($canvas.ClientSize.Width-$script:panX)/$z; $bottomY = ($canvas.ClientSize.Height-$script:panY)/$z
+    $font = [Drawing.Font]::new('Segoe UI',9,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
+    $bold = [Drawing.Font]::new('Segoe UI',12,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel)
+    $small = [Drawing.Font]::new('Segoe UI',8,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel)
+    $format = [Drawing.StringFormat]::new(); $format.Trimming = 'EllipsisCharacter'; $format.Alignment = 'Center'; $format.LineAlignment = 'Center'
+    $fill = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#EFEBEF'))
+    $ink = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#211C21'))
+    $outline = [Drawing.Pen]::new([Drawing.Color]::FromArgb(145,139,145),1.1)
+    $gridPen = [Drawing.Pen]::new([Drawing.Color]::FromArgb(226,224,228),[single](0.6/$z))
     try {
+        if ($z -ge 0.55) {
+            for ($x=[Math]::Floor($leftX/24)*24; $x -le $rightX; $x+=24) { $g.DrawLine($gridPen,[single]$x,[single]$topY,[single]$x,[single]$bottomY) }
+            for ($y=[Math]::Floor($topY/24)*24; $y -le $bottomY; $y+=24) { $g.DrawLine($gridPen,[single]$leftX,[single]$y,[single]$rightX,[single]$y) }
+        }
         foreach ($c in $script:data.connections) {
             $a = $script:rects[[string]$c.from]; $b = $script:rects[[string]$c.to]
             if ($null -eq $a -or $null -eq $b) { continue }
-            $ax = [single]($a.X+$a.Width/2); $ay = [single]$a.Bottom; $bx = [single]($b.X+$b.Width/2); $by = [single]$b.Top
-            $mid = [single](($ay+$by)/2)
-            $g.DrawBezier($pen,$ax,$ay,$ax,$mid,$bx,$mid,$bx,$by)
-            if ($script:zoom -ge 0.75) { $g.DrawString([string]$c.port,$edgeFont,[Drawing.Brushes]::DimGray,$ax,$mid) }
+            $src = $script:byId[[string]$c.from]
+            $port = @($src.ports | Where-Object { $_.field -eq $c.port }) | Select-Object -First 1
+            $color = if ($port) { $port.color } else { '#218AE6' }
+            $side = if ($port) { $port.side } else { 'bottom' }
+            $ax = [single]($a.X+$a.Width/2); $ay = [single]$a.Bottom
+            if ($side -eq 'right') { $ax = [single]$a.Right; $ay = [single]($a.Y+$a.Height/2) }
+            $bx = [single]($b.X+$b.Width/2); $by = [single]$b.Top
+            $bend = [single][Math]::Max(24,[Math]::Min(180,[Math]::Max([Math]::Abs($bx-$ax),[Math]::Abs($by-$ay))*0.45))
+            $cx = $ax; $cy = [single]($ay+$bend)
+            if ($side -eq 'right') { $cx = [single]($ax+$bend); $cy = $ay }
+            $dy = [single]($by-$bend)
+            if ([Math]::Max([Math]::Max($ax,$cx),$bx) -lt $leftX -or [Math]::Min([Math]::Min($ax,$cx),$bx) -gt $rightX -or [Math]::Max([Math]::Max($ay,$cy),$by) -lt $topY -or [Math]::Min([Math]::Min($ay,$dy),$by) -gt $bottomY) { continue }
+            $selectedEdge = $script:selected -and ($c.from -eq $script:selected -or $c.to -eq $script:selected)
+            $base = [Drawing.ColorTranslator]::FromHtml($color)
+            $alpha = if ($script:selected -and !$selectedEdge) { 65 } else { 210 }
+            $width = if ($selectedEdge) { 3.0 } else { 1.5 }
+            $pen = [Drawing.Pen]::new([Drawing.Color]::FromArgb($alpha,$base),[single][Math]::Max($width,0.65/$z))
+            try { $g.DrawBezier($pen,$ax,$ay,$cx,$cy,$bx,$dy,$bx,$by) } finally { $pen.Dispose() }
         }
         foreach ($b in $script:data.blocks) {
             $r = $script:rects[[string]$b.id]
-            $brush = if ([string]$b.id -eq $script:selected) { [Drawing.Brushes]::LightSkyBlue } else { [Drawing.Brushes]::AliceBlue }
-            $g.FillRectangle($brush,$r); $g.DrawRectangle([Drawing.Pens]::SteelBlue,$r)
-            $rf = [Drawing.RectangleF]::new($r.X+3,$r.Y+3,$r.Width-6,$r.Height-6)
-            $g.DrawString(("#"+$b.id+" "+($b.title ?? $b.type)),$font,[Drawing.Brushes]::Black,$rf,$format)
+            if ($r.Right+16 -lt $leftX -or $r.Left-16 -gt $rightX -or $r.Bottom+16 -lt $topY -or $r.Top-16 -gt $bottomY) { continue }
+            $brush = if ([string]$b.id -eq $script:selected) { [Drawing.Brushes]::LightSkyBlue } else { $fill }
+            $g.FillRectangle($brush,$r)
+            $g.DrawRectangle($outline,$r.X,$r.Y,$r.Width,$r.Height)
+            if ($z -ge 0.38) {
+                $g.DrawString([string]$b.id,$small,$ink,$r.X+4,$r.Y+4)
+                $title = [string]($b.title ?? $b.type)
+                $initials = (($title -split '\s+' | Select-Object -First 2 | ForEach-Object { if($_.Length){ $_.Substring(0,1) } }) -join '').ToUpperInvariant()
+                $g.DrawString($initials,$bold,$ink,[Drawing.RectangleF]::new($r.X+21,$r.Y+8,54,22),$format)
+                $caption = [string]($b.description ?? $title)
+                $g.DrawString($caption,$font,$ink,[Drawing.RectangleF]::new($r.X+5,$r.Y+31,86,34),$format)
+            }
+            if ($z -ge 0.25) {
+                if ($b.inputPort) { Draw-Port $g ($r.X+48) $r.Y 'IN' '#218AE6' $small $format }
+                foreach ($p in $b.ports) {
+                    if ($p.side -eq 'right') { Draw-Port $g $r.Right ($r.Y+36) $p.label $p.color $small $format }
+                    else { Draw-Port $g ($r.X+48) $r.Bottom $p.label $p.color $small $format }
+                }
+            }
         }
-    } finally { $format.Dispose(); $edgeFont.Dispose(); $font.Dispose(); $pen.Dispose(); $arrow.Dispose() }
+    } finally { $gridPen.Dispose(); $outline.Dispose(); $ink.Dispose(); $fill.Dispose(); $format.Dispose(); $small.Dispose(); $bold.Dispose(); $font.Dispose() }
 })
-$canvas.add_MouseClick({param($sender,$e) foreach($id in $script:rects.Keys){if($script:rects[$id].Contains($e.Location)){Show-Block $id; break}}})
-$list.add_SelectedIndexChanged({ if($list.SelectedItems.Count){ Show-Block ([string]$list.SelectedItems[0].Tag) } })
+$canvas.add_MouseDown({
+    param($sender,$e)
+    $canvas.Focus()
+    $script:drag = $true; $script:moved = $false; $script:lastMouse = $e.Location; $script:downMouse = $e.Location; $canvas.Capture = $true
+})
+$canvas.add_MouseMove({
+    param($sender,$e)
+    if (!$script:drag) { return }
+    if ([Math]::Abs($e.X-$script:downMouse.X)+[Math]::Abs($e.Y-$script:downMouse.Y) -gt 3) { $script:moved = $true }
+    if ($script:moved) {
+        $script:panX += $e.X-$script:lastMouse.X; $script:panY += $e.Y-$script:lastMouse.Y
+        $script:fitMode = $false; $canvas.Invalidate()
+    }
+    $script:lastMouse = $e.Location
+})
+$canvas.add_MouseUp({
+    param($sender,$e)
+    $script:drag = $false; $canvas.Capture = $false
+    if ($script:moved) { return }
+    $x = [single](($e.X-$script:panX)/$script:zoom); $y = [single](($e.Y-$script:panY)/$script:zoom)
+    foreach ($id in $script:rects.Keys) { if ($script:rects[$id].Contains($x,$y)) { Show-Block $id; break } }
+})
+$canvas.add_MouseWheel({param($sender,$e) Zoom-At ($script:zoom*[Math]::Pow(1.2,$e.Delta/120.0)) $e.X $e.Y})
+$canvas.add_Resize({if($script:fitMode){Fit-Graph}else{$canvas.Invalidate()}})
+$list.add_SelectedIndexChanged({ if($list.SelectedItems.Count){ $id = [string]$list.SelectedItems[0].Tag; Show-Block $id; Center-Block $id } })
 $search.add_TextChanged({Refresh-List})
 $open.add_Click({
     $d = [Windows.Forms.OpenFileDialog]::new(); $d.Filter = 'Automate FLO (*.flo)|*.flo'; $d.Multiselect = $false
     try { if ($d.ShowDialog($form) -eq 'OK') { Load-Flow $d.FileName } } finally { $d.Dispose() }
 })
-$plus.add_Click({$script:zoom=[Math]::Min(3,$script:zoom*1.25); Layout-Graph})
-$minus.add_Click({$script:zoom=[Math]::Max(0.15,$script:zoom/1.25); Layout-Graph})
-$fit.add_Click({
-    if(!$script:data){return}
-    $ratio = [Math]::Min($scroll.ClientSize.Width/[Math]::Max(1,$canvas.Width),$scroll.ClientSize.Height/[Math]::Max(1,$canvas.Height))
-    $script:zoom=[Math]::Max(0.05,[Math]::Min(3,$script:zoom*$ratio*0.92)); Layout-Graph
-})
+$plus.add_Click({Zoom-At ($script:zoom*1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
+$minus.add_Click({Zoom-At ($script:zoom/1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
+$fit.add_Click({Fit-Graph})
+$reset.add_Click({Zoom-At 1.0 ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
 $export.add_Click({
     if(!$script:data){return}
     $d=[Windows.Forms.SaveFileDialog]::new(); $d.Filter='JSON (*.json)|*.json'; $d.DefaultExt='json'; $d.AddExtension=$true
