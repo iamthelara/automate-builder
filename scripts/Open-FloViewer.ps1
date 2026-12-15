@@ -188,7 +188,23 @@ function Draw-Lane($g,$pen,$points) {
 }
 function Block-Symbol([string]$type) {
     switch -Regex ($type) {
-        '^FlowBeginning
+        '^FlowBeginning$' { return '⚙' }
+        '^Notification' { return '♢' }
+        '^Dialog' { return '☑' }
+        '^Expression' { return '?' }
+        '^(Variable|Atomic|Dictionary|Array)' { return 'ƒ' }
+        '^Delay' { return '◷' }
+        '^(Sound|Audio|Speak)' { return '♫' }
+        '^File' { return '▤' }
+        '^ForEach' { return '↻' }
+        '^Fork' { return '⑂' }
+        '^FailureCatch' { return '!' }
+        '^Location' { return '◎' }
+        '^FlowStop' { return '■' }
+        default { return '◆' }
+    }
+}
+$canvas.add_Paint({
     param($sender,$e)
     if (!$script:data) { return }
     $g = $e.Graphics; $g.SmoothingMode = 'AntiAlias'
@@ -299,130 +315,3 @@ if ($Flow) { $form.add_Shown({Load-Flow $Flow}) }
 [void]$form.ShowDialog()
 $form.Dispose()
 if($script:iconCollection){$script:iconCollection.Dispose()}
- { return '⚙' }
-        '^Notification' { return '♢' }
-        '^Dialog' { return '☑' }
-        '^Expression' { return '?' }
-        '^(Variable|Atomic|Dictionary|Array)' { return 'ƒ' }
-        '^Delay' { return '◷' }
-        '^(Sound|Audio|Speak)' { return '♫' }
-        '^File' { return '▤' }
-        '^ForEach' { return '↻' }
-        '^Fork' { return '⑂' }
-        '^FailureCatch' { return '!' }
-        '^Location' { return '◎' }
-        '^FlowStop' { return '■' }
-        default { return '◆' }
-    }
-}
-$canvas.add_Paint({
-    param($sender,$e)
-    if (!$script:data) { return }
-    $g = $e.Graphics; $g.SmoothingMode = 'AntiAlias'
-    $g.TextRenderingHint = 'AntiAliasGridFit'
-    $z = $script:zoom
-    $g.TranslateTransform([single]$script:panX,[single]$script:panY)
-    $g.ScaleTransform([single]$z,[single]$z)
-    $leftX = -$script:panX/$z; $topY = -$script:panY/$z
-    $rightX = ($canvas.ClientSize.Width-$script:panX)/$z; $bottomY = ($canvas.ClientSize.Height-$script:panY)/$z
-    $font = [Drawing.Font]::new('Segoe UI',9,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
-    $bold = [Drawing.Font]::new('Segoe UI',12,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel)
-    $small = [Drawing.Font]::new('Segoe UI',8,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel)
-    $format = [Drawing.StringFormat]::new(); $format.Trimming = 'EllipsisCharacter'; $format.Alignment = 'Center'; $format.LineAlignment = 'Center'
-    $fill = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#EFEBEF'))
-    $ink = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#211C21'))
-    $outline = [Drawing.Pen]::new([Drawing.Color]::FromArgb(145,139,145),1.1)
-    $gridPen = [Drawing.Pen]::new([Drawing.Color]::FromArgb(226,224,228),[single](0.6/$z))
-    try {
-        if ($z -ge 0.55) {
-            for ($x=[Math]::Floor($leftX/24)*24; $x -le $rightX; $x+=24) { $g.DrawLine($gridPen,[single]$x,[single]$topY,[single]$x,[single]$bottomY) }
-            for ($y=[Math]::Floor($topY/24)*24; $y -le $bottomY; $y+=24) { $g.DrawLine($gridPen,[single]$leftX,[single]$y,[single]$rightX,[single]$y) }
-        }
-        foreach ($c in $script:data.connections) {
-            $a = $script:rects[[string]$c.from]; $b = $script:rects[[string]$c.to]
-            if ($null -eq $a -or $null -eq $b) { continue }
-            $src = $script:byId[[string]$c.from]
-            $port = @($src.ports | Where-Object { $_.field -eq $c.port }) | Select-Object -First 1
-            $color = if ($port) { $port.color } else { '#218AE6' }
-            $side = if ($port) { $port.side } else { 'bottom' }
-            $ax = [single]($a.X+$a.Width/2); $ay = [single]$a.Bottom
-            if ($side -eq 'right') { $ax = [single]$a.Right; $ay = [single]($a.Y+$a.Height/2) }
-            $bx = [single]($b.X+$b.Width/2); $by = [single]$b.Top
-            $bend = [single][Math]::Max(24,[Math]::Min(180,[Math]::Max([Math]::Abs($bx-$ax),[Math]::Abs($by-$ay))*0.45))
-            $cx = $ax; $cy = [single]($ay+$bend)
-            if ($side -eq 'right') { $cx = [single]($ax+$bend); $cy = $ay }
-            $dy = [single]($by-$bend)
-            if ([Math]::Max([Math]::Max($ax,$cx),$bx) -lt $leftX -or [Math]::Min([Math]::Min($ax,$cx),$bx) -gt $rightX -or [Math]::Max([Math]::Max($ay,$cy),$by) -lt $topY -or [Math]::Min([Math]::Min($ay,$dy),$by) -gt $bottomY) { continue }
-            $selectedEdge = $script:selected -and ($c.from -eq $script:selected -or $c.to -eq $script:selected)
-            $base = [Drawing.ColorTranslator]::FromHtml($color)
-            $alpha = if ($script:selected -and !$selectedEdge) { 65 } else { 210 }
-            $width = if ($selectedEdge) { 3.0 } else { 1.5 }
-            $pen = [Drawing.Pen]::new([Drawing.Color]::FromArgb($alpha,$base),[single][Math]::Max($width,0.65/$z))
-            try { $g.DrawBezier($pen,$ax,$ay,$cx,$cy,$bx,$dy,$bx,$by) } finally { $pen.Dispose() }
-        }
-        foreach ($b in $script:data.blocks) {
-            $r = $script:rects[[string]$b.id]
-            if ($r.Right+16 -lt $leftX -or $r.Left-16 -gt $rightX -or $r.Bottom+16 -lt $topY -or $r.Top-16 -gt $bottomY) { continue }
-            $brush = if ([string]$b.id -eq $script:selected) { [Drawing.Brushes]::LightSkyBlue } else { $fill }
-            $g.FillRectangle($brush,$r)
-            $g.DrawRectangle($outline,$r.X,$r.Y,$r.Width,$r.Height)
-            if ($z -ge 0.38) {
-                $g.DrawString([string]$b.id,$small,$ink,$r.X+4,$r.Y+4)
-                $title = [string]($b.title ?? $b.type)
-                $initials = (($title -split '\s+' | Select-Object -First 2 | ForEach-Object { if($_.Length){ $_.Substring(0,1) } }) -join '').ToUpperInvariant()
-                $g.DrawString($initials,$bold,$ink,[Drawing.RectangleF]::new($r.X+21,$r.Y+8,54,22),$format)
-                $caption = [string]($b.description ?? $title)
-                $g.DrawString($caption,$font,$ink,[Drawing.RectangleF]::new($r.X+5,$r.Y+31,86,34),$format)
-            }
-            if ($z -ge 0.25) {
-                if ($b.inputPort) { Draw-Port $g ($r.X+48) $r.Y 'IN' '#218AE6' $small $format }
-                foreach ($p in $b.ports) {
-                    if ($p.side -eq 'right') { Draw-Port $g $r.Right ($r.Y+36) $p.label $p.color $small $format }
-                    else { Draw-Port $g ($r.X+48) $r.Bottom $p.label $p.color $small $format }
-                }
-            }
-        }
-    } finally { $gridPen.Dispose(); $outline.Dispose(); $ink.Dispose(); $fill.Dispose(); $format.Dispose(); $small.Dispose(); $bold.Dispose(); $font.Dispose() }
-})
-$canvas.add_MouseDown({
-    param($sender,$e)
-    $canvas.Focus()
-    $script:drag = $true; $script:moved = $false; $script:lastMouse = $e.Location; $script:downMouse = $e.Location; $canvas.Capture = $true
-})
-$canvas.add_MouseMove({
-    param($sender,$e)
-    if (!$script:drag) { return }
-    if ([Math]::Abs($e.X-$script:downMouse.X)+[Math]::Abs($e.Y-$script:downMouse.Y) -gt 3) { $script:moved = $true }
-    if ($script:moved) {
-        $script:panX += $e.X-$script:lastMouse.X; $script:panY += $e.Y-$script:lastMouse.Y
-        $script:fitMode = $false; $canvas.Invalidate()
-    }
-    $script:lastMouse = $e.Location
-})
-$canvas.add_MouseUp({
-    param($sender,$e)
-    $script:drag = $false; $canvas.Capture = $false
-    if ($script:moved) { return }
-    $x = [single](($e.X-$script:panX)/$script:zoom); $y = [single](($e.Y-$script:panY)/$script:zoom)
-    foreach ($id in $script:rects.Keys) { if ($script:rects[$id].Contains($x,$y)) { Show-Block $id; break } }
-})
-$canvas.add_MouseWheel({param($sender,$e) Zoom-At ($script:zoom*[Math]::Pow(1.2,$e.Delta/120.0)) $e.X $e.Y})
-$canvas.add_Resize({if($script:fitMode){Fit-Graph}else{$canvas.Invalidate()}})
-$list.add_SelectedIndexChanged({ if($list.SelectedItems.Count){ $id = [string]$list.SelectedItems[0].Tag; Show-Block $id; Center-Block $id } })
-$search.add_TextChanged({Refresh-List})
-$open.add_Click({
-    $d = [Windows.Forms.OpenFileDialog]::new(); $d.Filter = 'Automate FLO (*.flo)|*.flo'; $d.Multiselect = $false
-    try { if ($d.ShowDialog($form) -eq 'OK') { Load-Flow $d.FileName } } finally { $d.Dispose() }
-})
-$plus.add_Click({Zoom-At ($script:zoom*1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
-$minus.add_Click({Zoom-At ($script:zoom/1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
-$fit.add_Click({Fit-Graph})
-$reset.add_Click({Zoom-At 1.0 ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
-$export.add_Click({
-    if(!$script:data){return}
-    $d=[Windows.Forms.SaveFileDialog]::new(); $d.Filter='JSON (*.json)|*.json'; $d.DefaultExt='json'; $d.AddExtension=$true
-    try {if($d.ShowDialog($form) -eq 'OK'){ $script:data | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $d.FileName -Encoding utf8 }} finally {$d.Dispose()}
-})
-if ($Flow) { $form.add_Shown({Load-Flow $Flow}) }
-[void]$form.ShowDialog()
-$form.Dispose()
