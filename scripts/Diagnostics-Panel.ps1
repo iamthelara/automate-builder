@@ -12,7 +12,7 @@ $diagCopy=[Windows.Forms.Button]::new();$diagCopy.Text='Copy details';$diagCopy.
 $diagSummary=[Windows.Forms.Label]::new();$diagSummary.AutoSize=$true;$diagSummary.Padding=[Windows.Forms.Padding]::new(5,6,0,0)
 $diagBar.Controls.AddRange(@($diagFilter,$diagCopy,$diagSummary))
 $diagList=[Windows.Forms.ListView]::new();$diagList.Dock='Fill';$diagList.View='Details';$diagList.FullRowSelect=$true;$diagList.MultiSelect=$false
-[void]$diagList.Columns.Add('Severity',75);[void]$diagList.Columns.Add('Block',65);[void]$diagList.Columns.Add('Source',85);[void]$diagList.Columns.Add('Field',110);[void]$diagList.Columns.Add('Message (double-click to locate)',650)
+[void]$diagList.Columns.Add('Severity',75);[void]$diagList.Columns.Add('Block',65);[void]$diagList.Columns.Add('Source',85);[void]$diagList.Columns.Add('Field',110);[void]$diagList.Columns.Add('Message (click to locate)',650)
 $problemsTab.Controls.Add($diagList);$problemsTab.Controls.Add($diagBar)
 $logBar=[Windows.Forms.FlowLayoutPanel]::new();$logBar.Dock='Top';$logBar.Height=31
 $logCopy=[Windows.Forms.Button]::new();$logCopy.Text='Copy log';$logCopy.AutoSize=$true
@@ -62,7 +62,37 @@ function Refresh-Problems {
     $canvas.Invalidate()
 }
 $diagFilter.add_SelectedIndexChanged({Refresh-Problems})
-$diagList.add_DoubleClick({if($diagList.SelectedItems.Count){$d=$diagList.SelectedItems[0].Tag;if($d.blockId -and $script:byId.ContainsKey([string]$d.blockId)){Show-Block ([string]$d.blockId);Center-Block ([string]$d.blockId)}else{[void][Windows.Forms.MessageBox]::Show($form,[string]$d.message,'Diagnostic')}}})
+function Navigate-Diagnostic($d) {
+    if(!$d){return}
+    $id=[string]$d.blockId
+    if($id -and $script:byId.ContainsKey($id)){
+        $script:armed=$null
+        Show-Block $id
+        Center-Block $id
+    }
+}
+$diagList.add_MouseClick({
+    param($sender,$e)
+    if($e.Button -eq 'Left'){
+        $hit=$diagList.HitTest($e.Location)
+        if($hit.Item){Navigate-Diagnostic $hit.Item.Tag}
+    }
+})
+$diagList.add_KeyDown({
+    param($sender,$e)
+    if($e.KeyCode -eq 'Enter' -and $diagList.SelectedItems.Count){
+        Navigate-Diagnostic $diagList.SelectedItems[0].Tag
+        $e.Handled=$true;$e.SuppressKeyPress=$true
+    }
+})
+$diagList.add_DoubleClick({
+    if($diagList.SelectedItems.Count){
+        $d=$diagList.SelectedItems[0].Tag
+        if(!$d.blockId -or !$script:byId.ContainsKey([string]$d.blockId)){
+            [void][Windows.Forms.MessageBox]::Show($form,[string]$d.message,'Diagnostic')
+        }
+    }
+})
 $diagCopy.add_Click({
     $rows=if($diagList.SelectedItems.Count){@($diagList.SelectedItems)}else{@($diagList.Items)}
     $s=($rows|ForEach-Object {Format-Diagnostic $_.Tag}) -join [Environment]::NewLine

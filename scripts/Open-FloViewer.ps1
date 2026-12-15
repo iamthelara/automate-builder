@@ -59,7 +59,7 @@ $reset = [Windows.Forms.Button]::new(); $reset.Text = '100%'; $reset.AutoSize = 
 $theme = [Windows.Forms.Button]::new(); $theme.Text = 'Dark'; $theme.AutoSize = $true
 $hand = [Windows.Forms.CheckBox]::new(); $hand.Appearance = 'Button'; $hand.Text = 'Hand / Pan'; $hand.AutoSize = $true
 $problemsButton = [Windows.Forms.Button]::new(); $problemsButton.Text = 'Problems'; $problemsButton.AutoSize = $true
-$bar.Controls.AddRange(@($newFlow,$open,$importJson,$saveButton,$saveAsButton,$export,$search,$hand,$minus,$plus,$fit,$reset,$theme,$problemsButton))
+$bar.Controls.AddRange(@($newFlow,$open,$saveButton,$saveAsButton,$importJson,$export,$search,$hand,$minus,$plus,$fit,$reset,$theme,$problemsButton))
 $bar.WrapContents = $true; $bar.AutoSize = $true; $bar.AutoSizeMode = 'GrowAndShrink'
 $status.Dock = 'Bottom'; $status.AutoSize = $false; $status.Height = 27
 $status.Text = 'Create a new FLO, open a FLO or import JSON.'
