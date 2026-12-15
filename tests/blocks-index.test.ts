@@ -15,7 +15,7 @@ describe('docs/BLOCKS.md', () => {
   it('is in sync with the generated catalog', () => {
     const onDisk = readFileSync(join(__dirname, '../docs/BLOCKS.md'), 'utf8');
     expect(
-      onDisk,
+      onDisk.replace(/\r\n/g, '\n'),
       'docs/BLOCKS.md is stale — regenerate with `npm run blocks -- --write-index`',
     ).toBe(buildIndex());
   });

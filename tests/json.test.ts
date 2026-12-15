@@ -22,7 +22,7 @@ describe('JSON projection', () => {
     connect(model, decide.id, 'onPositive', yes.id);
 
     const json = toJsonFlow(model);
-    expect(json.format).toBe('automate-web-builder/flow@1');
+    expect(json.format).toBe('automate-builder/flow@1');
     expect(json.blocks).toHaveLength(3);
 
     const back = fromJsonFlow(json);

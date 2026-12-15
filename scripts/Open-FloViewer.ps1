@@ -4,7 +4,7 @@ param([string]$Flow)
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) { throw 'The desktop viewer requires Windows. Use npm run view on other platforms.' }
 if ([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') {
-    $launch = @('-NoProfile','-STA','-File',$PSCommandPath)
+    $launch = @('-NoProfile','-ExecutionPolicy','Bypass','-STA','-File',$PSCommandPath)
     if ($Flow) { $launch += @('-Flow',$Flow) }
     & pwsh @launch
     exit $LASTEXITCODE
