@@ -164,10 +164,11 @@ function Load-Flow([string]$path) {
     } catch { Show-EditorError $_.Exception.Message; return $false }
     finally { $form.UseWaitCursor = $false }
 }
+. (Join-Path $PSScriptRoot 'Block-Visual.ps1')
 function Draw-Port($g,[double]$x,[double]$y,[string]$label,[string]$color,$font,$format) {
     $brush = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($color))
     try {
-        $r = [Drawing.RectangleF]::new($x-10,$y-10,20,20)
+        $r = [Drawing.RectangleF]::new($x-8,$y-8,16,16)
         $g.FillEllipse($brush,$r)
         if ($script:zoom -ge 0.65) { $g.DrawString($label,$font,[Drawing.Brushes]::White,$r,$format) }
     } finally { $brush.Dispose() }
@@ -229,16 +230,20 @@ $canvas.add_Paint({
     $g.ScaleTransform([single]$z,[single]$z)
     $leftX = -$script:panX/$z; $topY = -$script:panY/$z
     $rightX = ($canvas.ClientSize.Width-$script:panX)/$z; $bottomY = ($canvas.ClientSize.Height-$script:panY)/$z
-    $font = [Drawing.Font]::new('Segoe UI',11,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
-    $bold = [Drawing.Font]::new('Segoe UI Symbol',23,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel)
-    $small = [Drawing.Font]::new('Segoe UI',9,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
-    $format = [Drawing.StringFormat]::new(); $format.Trimming = 'EllipsisCharacter'; $format.Alignment = 'Center'; $format.LineAlignment = 'Center'
+    $font = [Drawing.Font]::new('Segoe UI',9,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
+    $summaryFont = [Drawing.Font]::new('Segoe UI',8,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
+    $bold = [Drawing.Font]::new('Segoe UI Symbol',18,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
+    $small = [Drawing.Font]::new('Segoe UI',8,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
+    $portFont = [Drawing.Font]::new('Segoe UI',7,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel)
+    $format = New-BlockTextFormat
+    $wrapFormat = New-BlockTextFormat -Wrap
+    $idFormat = New-BlockTextFormat; $idFormat.Alignment='Near'
     $fill = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($(if($script:dark){'#343434'}else{'#E9E9E9'})))
     $ink = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($(if($script:dark){'#F1F1F1'}else{'#252525'})))
     $muted = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($(if($script:dark){'#AAAAAA'}else{'#888888'})))
     $dots = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($(if($script:dark){'#494949'}else{'#DDDDDD'})))
     $iconFont = $null
-    if($script:iconCollection -and $script:iconCollection.Families.Count){ $iconFont=[Drawing.Font]::new($script:iconCollection.Families[0],23,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel) }
+    if($script:iconCollection -and $script:iconCollection.Families.Count){ $iconFont=[Drawing.Font]::new($script:iconCollection.Families[0],18,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel) }
     try {
         if ($z -ge 0.55) {
             for ($x=[Math]::Floor($leftX/16)*16; $x -le $rightX; $x+=16) {
@@ -249,43 +254,58 @@ $canvas.add_Paint({
             if ($c.points.Count -lt 2) { continue }
             $selectedEdge = $script:selected -and ($c.from -eq $script:selected -or $c.to -eq $script:selected)
             $base = [Drawing.ColorTranslator]::FromHtml($c.color)
-            $alpha = if ($script:selected -and !$selectedEdge) { 60 } elseif($selectedEdge){235}else{155}
+            $alpha = if ($script:selected -and !$selectedEdge) { 150 } elseif($selectedEdge){255}else{220}
             $width = if ($selectedEdge) { 2.5 } else { 1.6 }
-            $pen = [Drawing.Pen]::new([Drawing.Color]::FromArgb($alpha,$base),[single][Math]::Max($width,0.55/$z))
+            $pen = [Drawing.Pen]::new([Drawing.Color]::FromArgb($alpha,$base),[single][Math]::Max($width,0.65/$z))
             $pen.StartCap='Round';$pen.EndCap='Round';$pen.LineJoin='Round'
             try { Draw-Lane $g $pen $c.points } finally { $pen.Dispose() }
         }
         foreach ($b in $script:data.blocks) {
             $r = $script:rects[[string]$b.id]
             if ($r.Right+16 -lt $leftX -or $r.Left-16 -gt $rightX -or $r.Bottom+16 -lt $topY -or $r.Top-16 -gt $bottomY) { continue }
-            $brush = if ([string]$b.id -eq $script:selected) { [Drawing.Brushes]::LightSkyBlue } else { $fill }
+            $vr=Get-BlockVisualRects $r
+            $isSelected=([string]$b.id -eq $script:selected)
+            $selectedBrush=$null
+            if($isSelected){$selectedBrush=[Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml($(if($script:dark){'#263E50'}else{'#DCEEFF'})))}
+            $brush=if($isSelected){$selectedBrush}else{$fill}
             $card = Rounded-Card $r 6
-            try { $g.FillPath($brush,$card) } finally { $card.Dispose() }
+            try {
+                $g.FillPath($brush,$card)
+                if($isSelected){
+                    $border=[Drawing.Pen]::new([Drawing.ColorTranslator]::FromHtml('#218AE6'),1.5)
+                    try{$g.DrawPath($border,$card)}finally{$border.Dispose()}
+                }
+            } finally { $card.Dispose();if($selectedBrush){$selectedBrush.Dispose()} }
             if($script:issueById.ContainsKey([string]$b.id)){
                 $issue=$script:issueById[[string]$b.id]
                 $dot=if($issue -eq 'error'){[Drawing.Brushes]::Crimson}else{[Drawing.Brushes]::DarkOrange}
-                $size=[single][Math]::Max(9,3/$z)
-                $g.FillEllipse($dot,[single]($r.Right-$size-3),[single]($r.Top+3),$size,$size)
+                $g.FillEllipse($dot,$vr.Marker)
             }
-            if ($z -ge 0.38) {
-                $g.DrawString([string]$b.id,$small,$muted,$r.X+4,$r.Y+4)
+            if ($z -ge 0.55) {
+                Draw-BlockText $g ([string]$b.id) $small $muted $vr.Id $idFormat
                 $title = [string]($b.title ?? $b.type)
                 $symbol = Block-Symbol ([string]$b.type)
                 $symbolFont = $bold
                 if ($iconFont -and $b.iconCode) { $symbol=[string][char][int]$b.iconCode; $symbolFont=$iconFont }
-                $g.DrawString($symbol,$symbolFont,$ink,[Drawing.RectangleF]::new($r.X+21,$r.Y+6,54,27),$format)
-                $caption = [string]($b.description ?? $title)
-                $g.DrawString($caption,$font,$ink,[Drawing.RectangleF]::new($r.X+5,$r.Y+31,86,34),$format)
+                Draw-BlockText $g $symbol $symbolFont $ink $vr.Icon $format
+                Draw-BlockText $g $title $font $ink $vr.Title $format
+                $caption=[string]($b.description ?? '')
+                if($caption.StartsWith($title,[StringComparison]::Ordinal)){
+                    $caption=$caption.Substring($title.Length).TrimStart()
+                }
+                if($caption -and $caption -ne $title){
+                    Draw-BlockText $g $caption $summaryFont $ink $vr.Summary $wrapFormat
+                }
             }
             if ($z -ge 0.25) {
-                if ($b.inputPort) { Draw-Port $g ($r.X+48) $r.Y 'IN' '#218AE6' $small $format }
+                if ($b.inputPort) { Draw-Port $g ($r.X+48) $r.Y 'IN' '#218AE6' $portFont $format }
                 foreach ($p in $b.ports) {
-                    if ($p.side -eq 'right') { Draw-Port $g $r.Right ($r.Y+36) $p.label $p.color $small $format }
-                    else { Draw-Port $g ($r.X+48) $r.Bottom $p.label $p.color $small $format }
+                    if ($p.side -eq 'right') { Draw-Port $g $r.Right ($r.Y+36) $p.label $p.color $portFont $format }
+                    else { Draw-Port $g ($r.X+48) $r.Bottom $p.label $p.color $portFont $format }
                 }
             }
         }
-    } finally { if($iconFont){$iconFont.Dispose()}; $dots.Dispose(); $muted.Dispose(); $ink.Dispose(); $fill.Dispose(); $format.Dispose(); $small.Dispose(); $bold.Dispose(); $font.Dispose() }
+    } finally { if($iconFont){$iconFont.Dispose()}; $dots.Dispose(); $muted.Dispose(); $ink.Dispose(); $fill.Dispose(); $idFormat.Dispose(); $wrapFormat.Dispose(); $format.Dispose(); $portFont.Dispose(); $summaryFont.Dispose(); $small.Dispose(); $bold.Dispose(); $font.Dispose() }
 })
 $canvas.add_MouseDown({
     param($sender,$e)
@@ -336,7 +356,7 @@ $canvas.add_MouseUp({
         }
         foreach($id in $script:rects.Keys){$r=$script:rects[$id];foreach($p in $script:byId[$id].ports){
             $ax=if($p.side -eq 'right'){$r.Right}else{$r.X+48};$ay=if($p.side -eq 'right'){$r.Y+36}else{$r.Bottom}
-            if([Math]::Abs($x-$ax) -le 10 -and [Math]::Abs($y-$ay) -le 10){
+            if(([Math]::Pow($x-$ax,2)+[Math]::Pow($y-$ay,2)) -le 100){
                 Show-Block $id;$script:armed=@{id=[string]$id;port=[string]$p.field};$status.Text="Connect #$id $($p.label): click target block";return
             }
         }}
