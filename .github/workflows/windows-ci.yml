@@ -28,5 +28,7 @@ jobs:
         shell: pwsh
         run: |
           $tokens = $null; $errors = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/Open-FloViewer.ps1'),[ref]$tokens,[ref]$errors)
-          if ($errors.Count) { $errors | Format-List; throw 'Viewer parse failed' }
+          foreach ($script in @('scripts/Open-FloViewer.ps1','scripts/Editor-Commands.ps1')) {
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script),[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { $errors | Format-List; throw "Script parse failed: $script" }
+          }

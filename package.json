@@ -2,7 +2,7 @@
   "name": "automate-builder",
   "version": "1.0.0",
   "private": true,
-  "description": "Local read-only FLO viewer and native Automate codec/CLI toolkit",
+  "description": "Local FLO desktop editor and native Automate codec/CLI toolkit",
   "type": "module",
   "scripts": {
     "test": "vitest run",
@@ -10,7 +10,8 @@
     "view": "tsx tools/view-flow.ts",
     "explain": "tsx tools/explain-flow.ts",
     "blocks": "tsx tools/blocks.ts",
-    "lint": "tsx tools/lint-flow.ts"
+    "lint": "tsx tools/lint-flow.ts",
+    "edit": "tsx tools/edit-flow.ts"
   },
   "devDependencies": {
     "@types/node": "^26.1.2",

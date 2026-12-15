@@ -145,8 +145,8 @@ function Load-Flow([string]$path) {
         foreach ($b in $decoded.blocks) { $script:byId[[string]$b.id] = $b }
         $script:zoom = 1.0; $detail.Clear(); $search.Clear()
         Refresh-List; Layout-Graph; Fit-Graph
-        $form.Text = 'Automate Builder — ' + [IO.Path]::GetFileName($path)
-    } catch { [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Open failed') }
+        return $true
+    } catch { [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Open failed'); return $false }
     finally { $form.UseWaitCursor = $false }
 }
 function Draw-Port($g,[double]$x,[double]$y,[string]$label,[string]$color,$font,$format) {
@@ -269,13 +269,18 @@ $canvas.add_Paint({
 $canvas.add_MouseDown({
     param($sender,$e)
     $canvas.Focus()
+    $script:moveBlock = $null
+    if($script:current -and !$script:data.aheadOfBuild -and ([Windows.Forms.Control]::ModifierKeys -band [Windows.Forms.Keys]::Shift)){
+        $wx=[single](($e.X-$script:panX)/$script:zoom);$wy=[single](($e.Y-$script:panY)/$script:zoom)
+        foreach($id in $script:rects.Keys){if($script:rects[$id].Contains($wx,$wy)){$script:moveBlock=[string]$id;break}}
+    }
     $script:drag = $true; $script:moved = $false; $script:lastMouse = $e.Location; $script:downMouse = $e.Location; $canvas.Capture = $true
 })
 $canvas.add_MouseMove({
     param($sender,$e)
     if (!$script:drag) { return }
     if ([Math]::Abs($e.X-$script:downMouse.X)+[Math]::Abs($e.Y-$script:downMouse.Y) -gt 3) { $script:moved = $true }
-    if ($script:moved) {
+    if ($script:moved -and !$script:moveBlock) {
         $script:panX += $e.X-$script:lastMouse.X; $script:panY += $e.Y-$script:lastMouse.Y
         $script:fitMode = $false; $canvas.Invalidate()
     }
@@ -284,18 +289,37 @@ $canvas.add_MouseMove({
 $canvas.add_MouseUp({
     param($sender,$e)
     $script:drag = $false; $canvas.Capture = $false
-    if ($script:moved) { return }
+    if ($script:moved) {
+        if($script:moveBlock -and $script:byId.ContainsKey($script:moveBlock)){
+            $b=$script:byId[$script:moveBlock]
+            $nx=[int][Math]::Round($b.x+($e.X-$script:downMouse.X)/$script:zoom/24)
+            $ny=[int][Math]::Round($b.y+($e.Y-$script:downMouse.Y)/$script:zoom/24)
+            if($nx -ne $b.x -or $ny -ne $b.y){Apply-Request @{op='move';id=$script:moveBlock;x=$nx;y=$ny}}
+        }
+        $script:moveBlock=$null;return
+    }
     $x = [single](($e.X-$script:panX)/$script:zoom); $y = [single](($e.Y-$script:panY)/$script:zoom)
+    if($script:current -and !$script:data.aheadOfBuild -and $script:zoom -ge 0.4){
+        if($script:armed){
+            foreach($id in $script:rects.Keys){if($script:byId[$id].inputPort -and $script:rects[$id].Contains($x,$y)){
+                $pending=$script:armed;$script:armed=$null;Apply-Request @{op='connect';id=$pending.id;port=$pending.port;to=[string]$id};return
+            }}
+            $script:armed=$null;Update-Status
+        }
+        foreach($id in $script:rects.Keys){$r=$script:rects[$id];foreach($p in $script:byId[$id].ports){
+            $ax=if($p.side -eq 'right'){$r.Right}else{$r.X+48};$ay=if($p.side -eq 'right'){$r.Y+36}else{$r.Bottom}
+            if([Math]::Abs($x-$ax) -le 10 -and [Math]::Abs($y-$ay) -le 10){
+                Show-Block $id;$script:armed=@{id=[string]$id;port=[string]$p.field};$status.Text="Connect #$id $($p.label): click target block";return
+            }
+        }}
+    }
     foreach ($id in $script:rects.Keys) { if ($script:rects[$id].Contains($x,$y)) { Show-Block $id; break } }
 })
 $canvas.add_MouseWheel({param($sender,$e) Zoom-At ($script:zoom*[Math]::Pow(1.2,$e.Delta/120.0)) $e.X $e.Y})
 $canvas.add_Resize({if($script:fitMode){Fit-Graph}else{$canvas.Invalidate()}})
 $list.add_SelectedIndexChanged({ if($list.SelectedItems.Count){ $id = [string]$list.SelectedItems[0].Tag; Show-Block $id; Center-Block $id } })
 $search.add_TextChanged({Refresh-List})
-$open.add_Click({
-    $d = [Windows.Forms.OpenFileDialog]::new(); $d.Filter = 'Automate FLO (*.flo)|*.flo'; $d.Multiselect = $false
-    try { if ($d.ShowDialog($form) -eq 'OK') { Load-Flow $d.FileName } } finally { $d.Dispose() }
-})
+$open.add_Click({Choose-File 'open'})
 $plus.add_Click({Zoom-At ($script:zoom*1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
 $minus.add_Click({Zoom-At ($script:zoom/1.25) ($canvas.ClientSize.Width/2) ($canvas.ClientSize.Height/2)})
 $fit.add_Click({Fit-Graph})
@@ -311,7 +335,8 @@ $export.add_Click({
     $d=[Windows.Forms.SaveFileDialog]::new(); $d.Filter='JSON (*.json)|*.json'; $d.DefaultExt='json'; $d.AddExtension=$true
     try {if($d.ShowDialog($form) -eq 'OK'){ $script:data | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $d.FileName -Encoding utf8 }} finally {$d.Dispose()}
 })
-if ($Flow) { $form.add_Shown({Load-Flow $Flow}) }
+. (Join-Path $PSScriptRoot 'Editor-Commands.ps1')
+if ($Flow) { $form.add_Shown({Open-Document $Flow 'open'}) }
 [void]$form.ShowDialog()
 $form.Dispose()
 if($script:iconCollection){$script:iconCollection.Dispose()}
