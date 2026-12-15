@@ -21,14 +21,17 @@ jobs:
       - name: Use npm 12 on Node 26
         if: matrix.node == '26'
         run: npm.cmd install --global npm@12
-      - name: Install, typecheck and test
+      - name: Standalone smoke test (before npm install)
         shell: pwsh
         run: ./scripts/Setup.ps1
+      - name: Optional developer typecheck and regression suite
+        shell: pwsh
+        run: ./scripts/Setup.ps1 -Developer
       - name: Parse native viewer script
         shell: pwsh
         run: |
           $tokens = $null; $errors = $null
-          foreach ($script in @('scripts/Open-FloViewer.ps1','scripts/Editor-Commands.ps1','scripts/Diagnostics-Panel.ps1','scripts/Block-Visual.ps1')) {
+          foreach ($script in @('scripts/Open-FloViewer.ps1','scripts/Editor-Commands.ps1','scripts/Diagnostics-Panel.ps1','scripts/Block-Visual.ps1','scripts/Setup.ps1','Run.ps1')) {
             [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script),[ref]$tokens,[ref]$errors)
             if ($errors.Count) { $errors | Format-List; throw "Script parse failed: $script" }
           }

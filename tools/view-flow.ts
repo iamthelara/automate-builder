@@ -1,12 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { toModel, validateModel } from '../src/flo/model';
-import { toJsonFlow } from '../src/flo/json';
-import { describeBlock, hasInputPort, outputPorts } from '../src/flo/blocks';
-import { lintFlow } from '../src/flo/lint';
-import { fieldRows } from '../src/flo/editor';
-import { diagnoseFlow } from '../src/flo/diagnostics';
-import { routeConnections } from '../src/flo/view-layout';
+import { toModel, validateModel } from '../src/flo/model.ts';
+import { toJsonFlow } from '../src/flo/json.ts';
+import { describeBlock, hasInputPort, outputPorts } from '../src/flo/blocks.ts';
+import { lintFlow } from '../src/flo/lint.ts';
+import { fieldRows } from '../src/flo/editor.ts';
+import { diagnoseFlow } from '../src/flo/diagnostics.ts';
+import { routeConnections } from '../src/flo/view-layout.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input) { console.error('Usage: npm run view -- file.flo [report.json]'); process.exit(2); }

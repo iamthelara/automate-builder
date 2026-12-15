@@ -24,11 +24,11 @@
  * carries the evidence behind it.
  */
 
-import conventionsJson from '../data/conventions.json';
-import requiredJson from '../data/required.json';
-import { schema } from './codec';
-import { fieldKind } from './blocks';
-import type { Block, FlowModel } from './model';
+import conventionsJson from '../data/conventions.json' with { type: 'json' };
+import requiredJson from '../data/required.json' with { type: 'json' };
+import { schema } from './codec.ts';
+import { fieldKind } from './blocks.ts';
+import type { Block, FlowModel } from './model.ts';
 
 interface Tally {
   set: number;

@@ -8,10 +8,10 @@
  * branch on the right.
  */
 
-import { catalog } from './catalog';
-import { schema } from './codec';
-import { renderExpression, isExpression } from './expr';
-import type { CatalogEntry, FloObject } from './types';
+import { catalog } from './catalog.ts';
+import { schema } from './codec.ts';
+import { renderExpression, isExpression } from './expr.ts';
+import type { CatalogEntry, FloObject } from './types.ts';
 
 export type PortSide = 'top' | 'bottom' | 'right';
 

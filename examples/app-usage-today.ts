@@ -39,10 +39,10 @@ import {
   fromModel,
   toModel,
   validateModel,
-} from '../src/flo/model';
-import type { Block, FlowModel } from '../src/flo/model';
-import { parseExpression } from '../src/flo/exprparse';
-import { variableRef } from '../src/flo/expr';
+} from '../src/flo/model.ts';
+import type { Block, FlowModel } from '../src/flo/model.ts';
+import { parseExpression } from '../src/flo/exprparse.ts';
+import { variableRef } from '../src/flo/expr.ts';
 
 const idByName = new Map(Object.entries(catalog).map(([tid, e]) => [e.name, Number(tid)]));
 const type = (name: string): number => {

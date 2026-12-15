@@ -14,7 +14,7 @@ function New-WorkPath([string]$extension='flo') { Join-Path $script:work ([Guid]
 function Show-EditorError([string]$message) { Add-DebugEntry 'Error' $message; [void][Windows.Forms.MessageBox]::Show($form,$message,'Automate Builder','OK','Error') }
 function Call-Editor([string[]]$arguments) {
     Add-DebugEntry 'Info' "Editor operation: $($arguments[0])"
-    $lines = & node $tsx (Join-Path $root 'tools\edit-flow.ts') @arguments 2>&1
+    $lines = & $node.Source (Join-Path $root 'tools\edit-flow.ts') @arguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw (($lines | ForEach-Object { [string]$_ }) -join [Environment]::NewLine) }
     return (($lines | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
 }

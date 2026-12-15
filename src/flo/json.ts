@@ -12,12 +12,12 @@
  * back as text values unless they were left untouched.
  */
 
-import { CURRENT_VERSION, schema } from './codec';
-import { editableFields } from './blocks';
-import { isExpression, renderExpression, stringLiteral } from './expr';
-import { catalog, createBlock, connect } from './model';
-import type { FlowModel } from './model';
-import type { FloObject } from './types';
+import { CURRENT_VERSION, schema } from './codec.ts';
+import { editableFields } from './blocks.ts';
+import { isExpression, renderExpression, stringLiteral } from './expr.ts';
+import { catalog, createBlock, connect } from './model.ts';
+import type { FlowModel } from './model.ts';
+import type { FloObject } from './types.ts';
 
 export interface JsonBlock {
   id: string;

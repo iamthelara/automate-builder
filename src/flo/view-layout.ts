@@ -2,8 +2,8 @@
  * Routes are reconstructed from the stored connectivity, not Android's private
  * rendering implementation. Prefer short orthogonal paths outside block cards.
  */
-import { outputPorts } from './blocks';
-import type { FlowModel } from './model';
+import { outputPorts } from './blocks.ts';
+import type { FlowModel } from './model.ts';
 export type Point = { x: number; y: number };
 export const CELL = 24, WIDTH = 96, HEIGHT = 72;
 const GAP = 12;

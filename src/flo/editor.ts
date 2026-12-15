@@ -1,12 +1,12 @@
 /** Typed edit operations for the local desktop editor. Native fields not edited
  * are preserved. Readable JSON is deliberately not treated as a native backup. */
-import { CURRENT_VERSION, schema } from './codec';
-import { editableFields, fieldKind, fieldLabel, hasInputPort } from './blocks';
-import { integerBox, isExpression, isPrimitiveBox, primitiveText, renderExpression, variableRef, UNKNOWN, TRUNCATED } from './expr';
-import { parseExpression } from './exprparse';
-import { catalog, connect, createBlock, deleteBlock, disconnect, emptyModel, fromModel, portOps, toModel, validateModel } from './model';
-import type { Block, FlowModel } from './model';
-import type { FloObject } from './types';
+import { CURRENT_VERSION, schema } from './codec.ts';
+import { editableFields, fieldKind, fieldLabel, hasInputPort } from './blocks.ts';
+import { integerBox, isExpression, isPrimitiveBox, primitiveText, renderExpression, variableRef, UNKNOWN, TRUNCATED } from './expr.ts';
+import { parseExpression } from './exprparse.ts';
+import { catalog, connect, createBlock, deleteBlock, disconnect, emptyModel, fromModel, portOps, toModel, validateModel } from './model.ts';
+import type { Block, FlowModel } from './model.ts';
+import type { FloObject } from './types.ts';
 
 const scalar = new Set(['expression','variable','variable-array','integer','text','flag','number','bigint']);
 function active(b:Block, version:number, name:string) {

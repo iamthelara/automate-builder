@@ -22,9 +22,9 @@
  * strictly tighter than the current limit.
  */
 
-import { schema } from './codec';
-import exprTableJson from '../data/exprtable.json';
-import type { FloObject, FloValue } from './types';
+import { schema } from './codec.ts';
+import exprTableJson from '../data/exprtable.json' with { type: 'json' };
+import type { FloObject, FloValue } from './types.ts';
 
 interface ExprRule {
   kind: string;
@@ -36,12 +36,14 @@ interface ExprRule {
 const rules = exprTableJson as unknown as Record<string, ExprRule>;
 
 export class ExpressionError extends Error {
+  readonly at: number;
   constructor(
     message: string,
     /** Character offset in the source where parsing failed. */
-    readonly at: number,
+    at: number,
   ) {
     super(message);
+    this.at = at;
     this.name = 'ExpressionError';
   }
 }
@@ -160,7 +162,8 @@ function isIdentPart(c: string): boolean {
 class Lexer {
   pos = 0;
 
-  constructor(readonly src: string) {}
+  readonly src: string;
+  constructor(src: string) { this.src = src; }
 
   private skipSpace(): void {
     while (this.pos < this.src.length && /\s/.test(this.src[this.pos])) this.pos++;
@@ -294,7 +297,11 @@ class Parser {
   private tok: Token;
   private readonly lexer: Lexer;
 
-  constructor(readonly src: string, readonly offset = 0) {
+  readonly src: string;
+  readonly offset: number;
+  constructor(src: string, offset = 0) {
+    this.src = src;
+    this.offset = offset;
     this.lexer = new Lexer(src);
     this.tok = this.lexer.next();
   }

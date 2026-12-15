@@ -1,7 +1,7 @@
-import { validateModel, portOps } from './model';
-import { hasInputPort } from './blocks';
-import { lintFlow } from './lint';
-import type { FlowModel } from './model';
+import { validateModel, portOps } from './model.ts';
+import { hasInputPort } from './blocks.ts';
+import { lintFlow } from './lint.ts';
+import type { FlowModel } from './model.ts';
 export interface Diagnostic {
   severity: 'error' | 'warning' | 'info';
   source: string;

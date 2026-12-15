@@ -19,9 +19,9 @@
  * same file can be decoded and re-encoded byte-for-byte.
  */
 
-import { ByteReader, ByteWriter, bytesToHex, hexToBytes } from './binary';
-import schemaJson from '../data/schema.json';
-import formatJson from '../data/format.json';
+import { ByteReader, ByteWriter, bytesToHex, hexToBytes } from './binary.ts';
+import schemaJson from '../data/schema.json' with { type: 'json' };
+import formatJson from '../data/format.json' with { type: 'json' };
 import type {
   ArrayBox,
   ConvTypeBox,
@@ -34,7 +34,7 @@ import type {
   SchemaEntry,
   Varargs2Box,
   WireOp,
-} from './types';
+} from './types.ts';
 
 export const schema = schemaJson as unknown as Schema;
 
@@ -80,12 +80,16 @@ export interface DecodeTrailEntry {
 
 /** A parse failure, carrying the objects read immediately before it. */
 export class FloDecodeError extends FloFormatError {
+  readonly version: number;
+  readonly trail: DecodeTrailEntry[];
   constructor(
     message: string,
-    readonly version: number,
-    readonly trail: DecodeTrailEntry[],
+    version: number,
+    trail: DecodeTrailEntry[],
   ) {
     super(message);
+    this.version = version;
+    this.trail = trail;
   }
 }
 
@@ -435,7 +439,9 @@ class Encoder {
   private count = 0;
   private readonly varlenUtf: boolean;
 
-  constructor(readonly version: number) {
+  readonly version: number;
+  constructor(version: number) {
+    this.version = version;
     this.varlenUtf = version >= VARLEN_UTF_SINCE;
   }
 

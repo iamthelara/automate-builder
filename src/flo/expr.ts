@@ -10,10 +10,10 @@
  * literals or left untouched, so a flow never loses information it came in with.
  */
 
-import exprTableJson from '../data/exprtable.json';
-import schemaJson from '../data/schema.json';
-import { CONVERSION_TYPES } from './exprparse';
-import type { FloObject, FloValue } from './types';
+import exprTableJson from '../data/exprtable.json' with { type: 'json' };
+import schemaJson from '../data/schema.json' with { type: 'json' };
+import { CONVERSION_TYPES } from './exprparse.ts';
+import type { FloObject, FloValue } from './types.ts';
 
 
 /**

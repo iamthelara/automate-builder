@@ -1,10 +1,19 @@
-# Automate Builder — Local FLO toolkit
+# Automate Builder
 
-A self-contained Windows desktop FLO editor and developer toolkit for LlamaLab Automate native `.flo` files. No external repository checkout, web editor, web server, APK extraction, browser, or cloud service is required. The codec and block schemas are included in this repository.
+A self-contained Windows desktop FLO editor and developer toolkit for LlamaLab Automate. Native FLO codec, schema data, expression parser, graph editor and diagnostics are included in this repository. No external builder checkout, browser, server, APK extraction or npm installation is required for normal use.
 
-## Windows 10/11
+## Requirements
 
-Install Git, Node.js 24 or 26 (including npm), and PowerShell 7. Open PowerShell 7:
+- Windows 10 or 11.
+- PowerShell 7.
+- Node.js **24.12 or newer** (24 LTS recommended; 26 supported subject to CI).
+- Git for cloning and updating. Alternatively download the repository ZIP and extract it.
+
+No administrator access is required to run the editor. No files are sent to an external service.
+
+## Fresh installation
+
+Open PowerShell 7:
 
 ```powershell
 $repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
@@ -12,38 +21,69 @@ git clone https://github.com/iamthelara/automate-builder.git $repo
 pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Setup.ps1" -OpenViewer
 ```
 
-For an existing clean checkout, update and rebuild:
+Setup checks Node.js and runs standalone native smoke tests, then opens the editor. It does not install npm packages unless explicitly requested.
+
+## Update
+
+Close the editor first:
 
 ```powershell
+$repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
 git -C $repo pull --ff-only origin main
 pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Setup.ps1" -OpenViewer
 ```
 
-Open the viewer without reinstalling:
+## Run
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\scripts\Open-FloViewer.ps1"
+$repo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'automate-builder'
+pwsh -NoProfile -ExecutionPolicy Bypass -File "$repo\Run.ps1"
 ```
 
-Pass `-Flow "C:\path\example.flo"` to open a file directly. The desktop viewer offers a searchable block list, original coordinates and connections, full-flow fit, cursor-centred mouse-wheel zoom, drag-to-pan, coloured Automate-style IN/GO/OK/YES/NO/FAIL/DO ports, click-to-inspect and block-list navigation, argument inspection and optional JSON export. The canvas uses rounded cards, circular coloured ports, dotted grid, light/dark themes and rounded orthogonal connection lanes. Routes are reconstructed from native connectivity; they are not the private Android routing implementation. For matching block glyphs, optionally place your own locally obtained compatible AutomateIcons.ttf in assets/ (not distributed or committed). Otherwise built-in symbols are used. At overview scale, labels are hidden to keep large flows readable. Titles, argument previews, IDs and issue dots have separate clipped regions; port circles do not overlap the caption. Selection uses a theme-specific fill and outline. The top toolbar provides New FLO, Open FLO, Save, Save As, Import JSON and Export JSON, followed by search and canvas controls. The File menu and keyboard shortcuts remain available. Hand / Pan toggles a navigation-only canvas with hand cursor; middle-mouse dragging also pans. The Problems panel automatically refreshes on open/edit/undo, shows error and warning counts, highlights affected blocks and jumps to a block on a single click (or Enter on a selected problem). Debug log captures editor-operation errors and decoder output, with optional copy/export. Diagnostics are static, not Android execution logs. Open an existing FLO or create a new one from File > New. Import readable JSON using File > Import JSON, or export/import a lossless native backup JSON. Double-click a block to edit typed fields; use Edit > Add block (Ctrl+B), Delete, Connect or Disconnect. Click an output port then a target block to connect, or Shift-drag a block to move it on the grid. Undo/redo use native file snapshots. File > Save As writes a new native FLO; replacing an existing file also creates a timestamped .bak copy. Unchanged native fields are preserved. Readable JSON may omit native-only data, and unsupported arguments are rejected instead of converted to strings. Static validation does not establish Android runtime correctness. Exported reports may contain private data. Initial dependency installation needs npm registry access; viewing is offline.
+Pass `-Flow "C:\path\example.flo"` to open a flow directly. The existing `scripts/Open-FloViewer.ps1` command remains supported.
 
-## Developer tools
+## Desktop editor
 
-Run from the repository root:
+| Action | Control |
+| --- | --- |
+| Create/open | New FLO / Open FLO (Ctrl+N / Ctrl+O) |
+| Save | Save / Save As (Ctrl+S / Ctrl+Shift+S) |
+| JSON | Import JSON / Export JSON, adjacent in toolbar |
+| Add/edit | Ctrl+B, double-click a block or F2 |
+| Delete/connect/disconnect | Edit menu; click output port then target to connect |
+| Move block | Shift-drag in normal mode |
+| Navigate | Hand / Pan mode, middle-mouse drag, wheel zoom, Fit, 100% |
+| Undo/redo | Ctrl+Z / Ctrl+Y |
+| Problems | Single-click a warning/error or press Enter to locate its block |
+| Debug | Debug log tab, copy/export |
+| Appearance | Light and dark modes, native grid positions, rounded cards and orthogonal connection lanes |
+
+The renderer reserves independent areas for titles, argument previews, IDs and issue markers. Port labels remain outside the caption area. Flow coordinates and native connectivity are preserved; routing and fallback symbols are approximations of Android's interface, not its proprietary rendering implementation. No external icon font is required.
+
+## File safety
+
+Edit operations use temporary native snapshots. Save As is recommended for initial testing; overwriting creates a timestamped backup. Export readable JSON for inspection or generation, or choose **File > Export lossless native backup JSON** to preserve original native bytes. Readable JSON is not a lossless format. Unsupported fields remain unchanged or are rejected rather than silently converted. Static diagnostics and native round-trip checks do not guarantee Android runtime behaviour. Keep private flows and debug logs local.
+
+## Developer commands
+
+Run in the repository root with Node.js 24.12 or newer:
 
 ```powershell
-npm.cmd run build
-npm.cmd test
-npm.cmd run view -- "C:\path\flow.flo"
-npm.cmd run explain -- "C:\path\flow.flo"
-npm.cmd run lint -- "C:\path\flow.flo"
-npm.cmd run blocks -- --all
+node --test tools/smoke-test.ts
+node tools/view-flow.ts "C:\path\flow.flo"
+node tools/explain-flow.ts "C:\path\flow.flo"
+node tools/lint-flow.ts "C:\path\flow.flo"
+node tools/blocks.ts --all
 ```
 
-Use `src/flo/model.ts`, `codec.ts`, `expr.ts`, `exprparse.ts`, `blocks.ts` and `lint.ts` directly for native flow generation/patching. Keep project scripts at the root if they import `./src/flo/...`. Readable JSON is an inspection projection, not a lossless backup; use the separate native backup JSON option for byte-exact backup. The codec retains the pinned native format and existing native API. Use disposable test files; static validation is not Android execution testing.
+The native API is in src/flo/. Use explicit .ts extensions in relative imports for Node's built-in TypeScript support. Optional legacy build scripts, TypeScript type checks and the full regression suite still use developer-only npm packages; install those only when needed:
 
-SmartOrganizer flows and their sources are maintained separately in [smartorganizer-automate](https://github.com/iamthelara/smartorganizer-automate).
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Setup.ps1 -Developer
+```
+
+See [BUILDING.md](BUILDING.md) for compatibility and development details. SmartOrganizer sources are maintained separately in [smartorganizer-automate](https://github.com/iamthelara/smartorganizer-automate).
 
 ## Credits and license
 
-See [CREDITS.md](CREDITS.md) and [third-party MIT license](LICENSES/third-party-MIT.txt). Unofficial, not affiliated with LlamaLab.
+See [CREDITS.md](CREDITS.md) and [third-party MIT notice](LICENSES/third-party-MIT.txt). Unofficial; not affiliated with LlamaLab.

@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { catalog, emptyModel, toModel } from '../src/flo/model';
-import { blockCategory } from '../src/flo/blocks';
-import { applyEdit, checkedBytes, importReadableJSON } from '../src/flo/editor';
+import { catalog, emptyModel, toModel } from '../src/flo/model.ts';
+import { blockCategory } from '../src/flo/blocks.ts';
+import { applyEdit, checkedBytes, importReadableJSON } from '../src/flo/editor.ts';
 
 const [action,input,output,requestFile]=process.argv.slice(2);
 try {

@@ -9,8 +9,8 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { toModel, validateModel } from '../src/flo/model';
-import { formatFindings, lintFlow } from '../src/flo/lint';
+import { toModel, validateModel } from '../src/flo/model.ts';
+import { formatFindings, lintFlow } from '../src/flo/lint.ts';
 
 function expand(paths: string[]): string[] {
   const out: string[] = [];

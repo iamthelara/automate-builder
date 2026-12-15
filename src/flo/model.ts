@@ -12,16 +12,16 @@
  * untouched.
  */
 
-import { CURRENT_VERSION, parseFlo, schema, writeFlo } from './codec';
-import { fieldKind } from './blocks';
-import { catalog } from './catalog';
+import { CURRENT_VERSION, parseFlo, schema, writeFlo } from './codec.ts';
+import { fieldKind } from './blocks.ts';
+import { catalog } from './catalog.ts';
 import type {
   CatalogEntry,
   Flow,
   FloObject,
   FloValue,
   WireOp,
-} from './types';
+} from './types.ts';
 
 // Re-exported so existing imports of `catalog` from this module keep working.
 export { catalog };

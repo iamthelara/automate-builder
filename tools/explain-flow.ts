@@ -12,11 +12,11 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { schema } from '../src/flo/codec';
-import { toModel } from '../src/flo/model';
-import { describeBlock, editableFields, outputPorts } from '../src/flo/blocks';
-import { isExpression, renderExpression } from '../src/flo/expr';
-import type { Block, FlowModel } from '../src/flo/model';
+import { schema } from '../src/flo/codec.ts';
+import { toModel } from '../src/flo/model.ts';
+import { describeBlock, editableFields, outputPorts } from '../src/flo/blocks.ts';
+import { isExpression, renderExpression } from '../src/flo/expr.ts';
+import type { Block, FlowModel } from '../src/flo/model.ts';
 
 // Piping into `head` or `grep -m` closes stdout early; exit quietly instead of
 // crashing with an unhandled EPIPE.

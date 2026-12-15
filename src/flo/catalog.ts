@@ -6,7 +6,7 @@
  * circular import — `model.ts` depends on `blocks.ts` for field typing.
  */
 
-import catalogJson from '../data/catalog.json';
-import type { Catalog } from './types';
+import catalogJson from '../data/catalog.json' with { type: 'json' };
+import type { Catalog } from './types.ts';
 
 export const catalog = catalogJson as unknown as Catalog;

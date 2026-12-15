@@ -16,9 +16,9 @@
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalog } from '../src/flo/model';
-import { blockCategory, categories, editableFields, outputPorts } from '../src/flo/blocks';
-import type { CatalogEntry } from '../src/flo/types';
+import { catalog } from '../src/flo/model.ts';
+import { blockCategory, categories, editableFields, outputPorts } from '../src/flo/blocks.ts';
+import type { CatalogEntry } from '../src/flo/types.ts';
 
 // Piping into `head` or `grep -m` closes stdout early; exit quietly instead of
 // crashing with an unhandled EPIPE.

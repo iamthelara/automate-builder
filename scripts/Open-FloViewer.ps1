@@ -13,8 +13,9 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 $root = Split-Path $PSScriptRoot -Parent
-$tsx = Join-Path $root 'node_modules\tsx\dist\cli.mjs'
-if (!(Test-Path -LiteralPath $tsx)) { throw 'Run npm.cmd ci in the repository first.' }
+$node = Get-Command node -CommandType Application -ErrorAction Stop | Select-Object -First 1
+$nodeVersion = & $node.Source -p 'process.versions.node'
+if ($LASTEXITCODE -ne 0 -or [version]$nodeVersion -lt [version]'24.12.0') { throw 'Node.js 24.12 or newer is required.' }
 $script:data = $null
 $script:byId = @{}
 $script:rects = @{}
@@ -151,7 +152,7 @@ function Load-Flow([string]$path) {
     try {
         $temp = Join-Path ([IO.Path]::GetTempPath()) ("flo-view-" + [Guid]::NewGuid().ToString('N') + '.json')
         try {
-            $decodeLog = & node $tsx (Join-Path $root 'tools\view-flow.ts') $path $temp 2>&1
+            $decodeLog = & $node.Source (Join-Path $root 'tools\view-flow.ts') $path $temp 2>&1
             if ($LASTEXITCODE -ne 0) { throw ('Unable to decode FLO: '+ (($decodeLog | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)) }
             $decoded = Get-Content -LiteralPath $temp -Raw -Encoding utf8 | ConvertFrom-Json -Depth 100
         } finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
