@@ -15,7 +15,7 @@ try {
   const model = toModel(new Uint8Array(readFileSync(input)));
   const projection = toJsonFlow(model);
   const result = { ...projection, connections: model.connections, routes: routeConnections(model),
-    blocks: projection.blocks.map((b,i) => ({...b, description: describeBlock(model.blocks[i].raw, model.blocks[i].entry), fields: fieldRows(model.blocks[i],model.version), iconCode: model.blocks[i].entry?.icon ?? null, inputPort: hasInputPort(b.typeId), ports: outputPorts(b.typeId)})),
+    blocks: projection.blocks.map((b,i) => ({...b, args: Object.fromEntries(fieldRows(model.blocks[i],model.version).filter(f=>f.editable && f.value!==null).map(f=>[f.name,f.value])), description: describeBlock(model.blocks[i].raw, model.blocks[i].entry), fields: fieldRows(model.blocks[i],model.version), iconCode: model.blocks[i].entry?.icon ?? null, inputPort: hasInputPort(b.typeId), ports: outputPorts(b.typeId)})),
     structural: validateModel(model), findings: lintFlow(model), aheadOfBuild: model.aheadOfBuild ?? null };
   const serialized = JSON.stringify(result, null, 2);
   if (output) writeFileSync(output, serialized, {encoding:'utf8',flag:'wx'});

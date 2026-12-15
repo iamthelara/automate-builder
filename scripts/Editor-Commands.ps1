@@ -92,9 +92,8 @@ function Apply-Request($request){
     finally{if(Test-Path -LiteralPath $req){Remove-Item -LiteralPath $req -Force};$form.UseWaitCursor=$false}
 }
 function Restore-Snapshot([bool]$back){
-    $from=if($back){$script:undo}else{$script:redo}
-    $to=if($back){$script:redo}else{$script:undo}
-    if(!$from -or $from.Count -eq 0){return}
+    if($back){$from=$script:undo;$to=$script:redo}else{$from=$script:redo;$to=$script:undo}
+    if($from.Count -eq 0){return}
     $next=$from[$from.Count-1]
     if(Load-Flow $next){$to.Add($script:current);$from.RemoveAt($from.Count-1);$script:current=$next;$script:armed=$null;Update-DocumentTitle}
 }
